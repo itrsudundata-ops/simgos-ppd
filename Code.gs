@@ -7,8 +7,13 @@ const CFG = {
 };
 const UH = ['username', 'password', 'nama', 'ruangan', 'role', 'aktif'];
 const RH = ['id', 'tanggal', 'username', 'nama', 'ruangan', 'jenis', 'data_lama', 'data_baru', 'alasan', 'status', 'kode', 'catatan', 'admin_u', 'admin_nama', 'tgl_selesai', 'kode_admin'];
+const MRH = ['id', 'nama', 'keterangan', 'aktif'];
+const MJH = ['id', 'nama', 'keterangan', 'aktif'];
+
 const CACHE_USERS = 'users_v1';
 const CACHE_REQS = 'reqs_v1';
+const CACHE_RUANG = 'ruang_v1';
+const CACHE_JENIS = 'jenis_v1';
 
 let _SS = null;
 function ss() {
@@ -35,17 +40,57 @@ function cDel(k) {
   try { CacheService.getScriptCache().remove(k); } catch (e) {}
 }
 
+const DEF_RUANG = [
+  ['R-001', 'SIMRS / IT', 'Instalasi SIMRS & Teknologi Informasi', 'Y'],
+  ['R-002', 'IGD', 'Instalasi Gawat Darurat', 'Y'],
+  ['R-003', 'Rawat Inap Bedah', 'Ruang Rawat Inap Bedah', 'Y'],
+  ['R-004', 'Rawat Inap Interna', 'Ruang Rawat Inap Penyakit Dalam', 'Y'],
+  ['R-005', 'Rawat Inap Anak', 'Ruang Rawat Inap Anak', 'Y'],
+  ['R-006', 'Rawat Inap Kebidanan', 'Ruang Rawat Inap Kebidanan & Kandungan', 'Y'],
+  ['R-007', 'Rawat Jalan / Poliklinik', 'Instalasi Rawat Jalan', 'Y'],
+  ['R-008', 'Laboratorium', 'Instalasi Laboratorium Patologi', 'Y'],
+  ['R-009', 'Radiologi', 'Instalasi Radiologi', 'Y'],
+  ['R-010', 'Farmasi', 'Instalasi Farmasi & Depo Obat', 'Y'],
+  ['R-011', 'Kasir / Billing', 'Bagian Keuangan & Kasir', 'Y'],
+  ['R-012', 'Rekam Medis', 'Instalasi Rekam Medis', 'Y'],
+  ['R-013', 'ICU / ICCU', 'Intensive Care Unit', 'Y'],
+  ['R-014', 'Kamar Operasi (OK)', 'Instalasi Bedah Sentral', 'Y']
+];
+
+const DEF_JENIS = [
+  ['JD-001', 'Data Pasien (Identitas / NIK / Nama / Tgl Lahir)', 'Perubahan biodata rekam medis pasien', 'Y'],
+  ['JD-002', 'Data Kunjungan / Registrasi', 'Perubahan penjamin, tanggal masuk, atau cara bayar', 'Y'],
+  ['JD-003', 'Data Tindakan / Layanan', 'Perubahan atau pembatalan tindakan medis', 'Y'],
+  ['JD-004', 'Data Billing / Tarif / Kasir', 'Perubahan komponen tagihan atau tarif layanan', 'Y'],
+  ['JD-005', 'Data Resep / Farmasi / Obat', 'Perubahan atau retur obat dan alkes', 'Y'],
+  ['JD-006', 'Data Diagnosa / ICD-10 / ICD-9', 'Koreksi kode diagnosa atau tindakan ICD', 'Y'],
+  ['JD-007', 'Lainnya', 'Perubahan data lainnya yang belum tercakup', 'Y']
+];
+
 function setup() { // jalankan sekali dari editor
-  [['Users', UH], ['Requests', RH]].forEach(([n, h]) => {
+  [['Users', UH], ['Requests', RH], ['MasterRuangan', MRH], ['MasterJenisData', MJH]].forEach(([n, h]) => {
     const s = ss().getSheetByName(n) || ss().insertSheet(n);
-    s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+    if (s.getLastColumn() < h.length) {
+      s.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold');
+    }
     s.getRange('A:Z').setNumberFormat('@');
   });
   cDel(CACHE_USERS);
   cDel(CACHE_REQS);
+  cDel(CACHE_RUANG);
+  cDel(CACHE_JENIS);
+
   if (!rows('Users').length) {
-    sh('Users').appendRow(['admin', hash('admin123'), 'Administrator SIMRS', 'SIMRS', 'admin', 'Y']);
+    sh('Users').appendRow(['admin', hash('admin123'), 'Administrator SIMRS', 'SIMRS / IT', 'admin', 'Y']);
     cDel(CACHE_USERS);
+  }
+  if (!safeRows('MasterRuangan').length) {
+    DEF_RUANG.forEach(r => sh('MasterRuangan').appendRow(r));
+    cDel(CACHE_RUANG);
+  }
+  if (!safeRows('MasterJenisData').length) {
+    DEF_JENIS.forEach(j => sh('MasterJenisData').appendRow(j));
+    cDel(CACHE_JENIS);
   }
 }
 
@@ -74,6 +119,16 @@ function rows(n, cacheKey, ttl) {
   return out;
 }
 
+function safeRows(n, cacheKey, ttl) {
+  try {
+    const s = ss().getSheetByName(n);
+    if (!s) return [];
+    return rows(n, cacheKey, ttl);
+  } catch (e) {
+    return [];
+  }
+}
+
 function getReqsFor(s, adm) {
   const list = rows('Requests', CACHE_REQS, 120);
   const res = [];
@@ -81,6 +136,22 @@ function getReqsFor(s, adm) {
     if (adm || list[i].username === s.u) res.push(list[i]);
   }
   return res;
+}
+
+function getActiveRuang() {
+  const list = safeRows('MasterRuangan', CACHE_RUANG, 300);
+  if (!list.length) {
+    return DEF_RUANG.map(r => ({ id: r[0], nama: r[1], keterangan: r[2], aktif: r[3] }));
+  }
+  return list;
+}
+
+function getActiveJenis() {
+  const list = safeRows('MasterJenisData', CACHE_JENIS, 300);
+  if (!list.length) {
+    return DEF_JENIS.map(j => ({ id: j[0], nama: j[1], keterangan: j[2], aktif: j[3] }));
+  }
+  return list;
 }
 
 function sanitizeUsers(list) {
@@ -146,7 +217,7 @@ function doGet(e) {
     }
     return HtmlService.createHtmlOutput(
       '<body style="font-family:Arial;padding:24px;max-width:520px;margin:auto"><h2 style="color:' + (v.valid ? '#2e8b57' : '#c0392b') + '">' +
-      (v.valid ? (isAdminQR ? '✔ Validasi Admin SIMRS VALID' : '✔ Dokumen VALID') : '✖ Dokumen TIDAK VALID') + '</h2>' + info + '</body>'
+      (v.valid ? (isAdminQR ? 'Validasi Admin SIMRS VALID' : 'Dokumen VALID') : 'Dokumen TIDAK VALID') + '</h2>' + info + '</body>'
     ).setTitle('Verifikasi');
   }
   return jsonOut({ ok: true, service: 'SIMGOS PPD API' });
@@ -181,7 +252,14 @@ function login(u, pw, mode) {
     cPut(t, s, 21600);
 
     const reqs = mode === 'admin' ? getReqsFor(s, true) : null;
-    return { ok: true, token: t, user: s, reqs: reqs };
+    return {
+      ok: true,
+      token: t,
+      user: s,
+      reqs: reqs,
+      ruangan: getActiveRuang(),
+      jenis: getActiveJenis()
+    };
   } catch (e) {
     return { ok: false, err: e.message };
   }
@@ -193,8 +271,10 @@ function api(t, a, p) {
     const raw = cGet(t);
     if (!raw) return { ok: false, err: 'Sesi habis, silakan login ulang', expired: true };
     const s = JSON.parse(raw), adm = s.role === 'admin';
-    if (a.indexOf('user') === 0 || a === 'reqStatus') if (!adm) throw new Error('Hanya admin');
-    if (!ACT[a]) throw new Error('Aksi tidak dikenali');
+    if ((a.indexOf('user') === 0 || a.indexOf('ruangSave') === 0 || a.indexOf('ruangDel') === 0 || a.indexOf('jenisSave') === 0 || a.indexOf('jenisDel') === 0 || a === 'reqStatus') && !adm) {
+      throw new Error('Hanya admin yang memiliki hak akses ini');
+    }
+    if (!ACT[a]) throw new Error('Aksi tidak dikenali: ' + a);
     return { ok: true, data: ACT[a](s, p || {}, adm) };
   } catch (e) {
     return { ok: false, err: e.message };
@@ -206,7 +286,12 @@ const ACT = {
   boot: (s, p, adm) => {
     const isAdminPage = p && p.mode === 'admin';
     if (isAdminPage && !adm) throw new Error('Akun ini bukan admin');
-    return { user: s, reqs: isAdminPage ? getReqsFor(s, true) : null };
+    return {
+      user: s,
+      reqs: isAdminPage ? getReqsFor(s, true) : null,
+      ruangan: getActiveRuang(),
+      jenis: getActiveJenis()
+    };
   },
   reqList: (s, p, adm) => {
     if (p && p.fresh) cDel(CACHE_REQS);
@@ -295,6 +380,80 @@ const ACT = {
       cDel(CACHE_USERS);
     }
     return sanitizeUsers(rows('Users', CACHE_USERS, 300));
+  },
+  // Master Ruangan
+  ruangList: (s, p) => {
+    if (p && p.fresh) cDel(CACHE_RUANG);
+    return getActiveRuang();
+  },
+  ruangSave: (s, p) => {
+    const sheet = ss().getSheetByName('MasterRuangan') || ss().insertSheet('MasterRuangan');
+    if (sheet.getLastColumn() < MRH.length) {
+      sheet.getRange(1, 1, 1, MRH.length).setValues([MRH]).setFontWeight('bold');
+    }
+    const nama = String(p.nama || '').trim();
+    if (!nama) throw new Error('Nama Ruangan wajib diisi');
+    const list = safeRows('MasterRuangan', null);
+    let id = String(p.id || '').trim();
+    const ex = id ? list.find(x => x.id === id) : null;
+    if (!ex) {
+      if (!id) {
+        id = 'R-' + String(list.length + 1).padStart(3, '0');
+      }
+      sheet.appendRow([id, nama, p.keterangan || '', p.aktif || 'Y']);
+    } else {
+      sheet.getRange(ex._r, 1, 1, 4).setValues([[id, nama, p.keterangan || '', p.aktif || 'Y']]);
+    }
+    cDel(CACHE_RUANG);
+    return getActiveRuang();
+  },
+  ruangDel: (s, p) => {
+    const sheet = ss().getSheetByName('MasterRuangan');
+    if (!sheet) return getActiveRuang();
+    const list = safeRows('MasterRuangan', null);
+    const ex = list.find(x => x.id === p.id);
+    if (ex) {
+      sheet.deleteRow(ex._r);
+      cDel(CACHE_RUANG);
+    }
+    return getActiveRuang();
+  },
+  // Master Jenis Data
+  jenisList: (s, p) => {
+    if (p && p.fresh) cDel(CACHE_JENIS);
+    return getActiveJenis();
+  },
+  jenisSave: (s, p) => {
+    const sheet = ss().getSheetByName('MasterJenisData') || ss().insertSheet('MasterJenisData');
+    if (sheet.getLastColumn() < MJH.length) {
+      sheet.getRange(1, 1, 1, MJH.length).setValues([MJH]).setFontWeight('bold');
+    }
+    const nama = String(p.nama || '').trim();
+    if (!nama) throw new Error('Nama Jenis Data wajib diisi');
+    const list = safeRows('MasterJenisData', null);
+    let id = String(p.id || '').trim();
+    const ex = id ? list.find(x => x.id === id) : null;
+    if (!ex) {
+      if (!id) {
+        id = 'JD-' + String(list.length + 1).padStart(3, '0');
+      }
+      sheet.appendRow([id, nama, p.keterangan || '', p.aktif || 'Y']);
+    } else {
+      sheet.getRange(ex._r, 1, 1, 4).setValues([[id, nama, p.keterangan || '', p.aktif || 'Y']]);
+    }
+    cDel(CACHE_JENIS);
+    return getActiveJenis();
+  },
+  jenisDel: (s, p) => {
+    const sheet = ss().getSheetByName('MasterJenisData');
+    if (!sheet) return getActiveJenis();
+    const list = safeRows('MasterJenisData', null);
+    const ex = list.find(x => x.id === p.id);
+    if (ex) {
+      sheet.deleteRow(ex._r);
+      cDel(CACHE_JENIS);
+    }
+    return getActiveJenis();
   }
 };
 

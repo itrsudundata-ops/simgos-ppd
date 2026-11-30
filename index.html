@@ -6,9 +6,9 @@
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#123f3b 30%,#3d9c92)}
 .lb{background:#fff;border-radius:18px;padding:32px 30px;width:410px;max-width:100%;text-align:center;box-shadow:0 20px 50px #0005}
 .lb img{height:70px;padding:8px;background:#e6f3f0;border-radius:14px}.lb h2{margin:12px 0 4px;color:var(--tx)}.lb p{margin:0 0 16px;color:#5a7a76;font-size:12.5px}
-.lb label,.card label{display:block;text-align:left;font-weight:bold;font-size:12px;margin-top:8px}
+.lb label,.card label,.mdl label{display:block;text-align:left;font-weight:bold;font-size:12px;margin-top:8px}
 input,select,textarea{width:100%;padding:10px;margin:4px 0 6px;border:1px solid #cfd8d6;border-radius:8px;font:inherit;background:#f9fbfb}
-button{background:var(--pri);color:#fff;border:0;padding:9px 14px;border-radius:7px;cursor:pointer;font:inherit;font-weight:bold}
+button{background:var(--pri);color:#fff;border:0;padding:9px 14px;border-radius:7px;cursor:pointer;font:inherit;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 button:disabled{opacity:.6;cursor:wait}
 .lb button{width:100%;padding:12px;margin-top:10px;background:linear-gradient(90deg,#17554f,#23857a)}.lb small{display:block;border-top:1px solid #e3eae8;margin-top:16px;padding-top:10px;color:#5a7a76}
 #shell{display:none;min-height:100vh}aside{width:250px;background:var(--sb);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;bottom:0}
@@ -21,15 +21,21 @@ main{margin-left:250px;flex:1;min-width:0}.top{background:#fff;padding:14px 24px
 .gr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.k{background:#fff;border-radius:10px;padding:14px;border-left:4px solid;box-shadow:0 1px 4px #0001}.k small{color:#667;font-weight:bold}.k b{display:block;font-size:28px;margin:4px 0}
 .two{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}.dn{width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}.dn i{width:84px;height:84px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font:bold 18px Arial;font-style:normal}
 .bar{height:10px;border-radius:5px;background:#e3eae8;margin:3px 0 10px}.bar i{display:block;height:100%;border-radius:5px;background:var(--g)}
-table{width:100%;border-collapse:collapse}th{background:var(--pri);color:#fff;text-align:left}td,th{padding:8px;border-bottom:1px solid #e3eae8;vertical-align:top}
+table{width:100%;border-collapse:collapse}th{background:var(--pri);color:#fff;text-align:left}td,th{padding:8px 10px;border-bottom:1px solid #e3eae8;vertical-align:top}
 .stt{padding:2px 9px;border-radius:10px;font-size:12px;color:#fff;font-weight:bold;display:inline-block}.Menunggu{background:var(--o)}.Disetujui{background:var(--pu)}.Selesai{background:var(--g)}.Ditolak{background:var(--r)}
-button.s{background:var(--g)}button.o{background:#7a8a87}.fg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-#ov{display:none;position:fixed;inset:0;background:#000a;overflow:auto;z-index:9}#ov .bar2{text-align:center;padding:10px}
+button.s{background:var(--g)}button.o{background:#7a8a87}button.v{background:#0284c7}
+.fg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#ov,#dtlOv{display:none;position:fixed;inset:0;background:#000a;overflow:auto;z-index:9}#ov .bar2{text-align:center;padding:10px}
+.mdl{background:#fff;max-width:440px;margin:8vh auto;border-radius:12px;padding:22px;box-shadow:0 10px 30px #0004}
+.mdl-lg{max-width:680px}
+.dtl-box{background:#f9fbfb;border:1px solid #dfe8e5;border-radius:8px;padding:12px;margin:8px 0}
+.dtl-lama{background:#fff5f5;border-left:4px solid var(--r);padding:10px;border-radius:6px;margin:6px 0}
+.dtl-baru{background:#f0fdf4;border-left:4px solid var(--g);padding:10px;border-radius:6px;margin:6px 0}
 #sr{background:#fff;width:210mm;min-height:295mm;margin:0 auto 20px;padding:12mm 18mm;font-family:'Times New Roman',serif;font-size:12pt;color:#000;display:flex;flex-direction:column}
 .kop{display:flex;align-items:center;border-bottom:4px double #000;padding-bottom:6px;font-family:Arial,sans-serif;text-align:center}.kop img{height:75px}.kop div{flex:1;font-size:9.5pt;line-height:1.3}.kop h4{margin:0;font-size:13pt}.kop h3{margin:0;font-size:14.5pt}
 #sr table td{border:0;padding:3px 4px}#sr .bd td{border:1px solid #000;padding:6px}.val{margin-top:auto;border:2px solid #66bdb7;border-radius:6px;padding:8px 10px;font-size:9.5pt;font-family:Arial;line-height:1.45}
 @media(max-width:800px){aside{position:static;width:100%}main{margin:0}.two{grid-template-columns:1fr}}
-@media print{body *{visibility:hidden}#sr,#sr *{visibility:visible}#sr{position:absolute;left:0;top:0;margin:0;width:100%}#ov{background:#fff}.bar2{display:none}@page{size:A4;margin:0}}
+@media print{body *{visibility:hidden}#sr,#sr *{visibility:visible}#sr{position:absolute;left:0;top:0;margin:0;width:100%}#ov{background:#fff;position:static;inset:auto;overflow:visible}.bar2{display:none!important}@page{size:A4;margin:10mm}}
 </style></head><body>
 <div id="login"><div class="lb"><img id="lg" style="display:none"><h2>PERMINTAAN PERUBAHAN DATA SIMGOS</h2><p>Portal Pemohon &middot; Pengajuan Perubahan Data Rumah Sakit</p>
 <label>Username</label><input id="u" placeholder="Masukkan username" autocomplete="username"><label>Password</label><input id="p" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><button id="btnLogin" onclick="doLogin()">Masuk ke Aplikasi &#8594;</button><div id="loginErr" style="color:#c0392b;margin-top:8px;min-height:18px"></div><small>UPT. RSUD Undata &middot; Instalasi SIMRS</small></div></div>
@@ -38,7 +44,17 @@ button.s{background:var(--g)}button.o{background:#7a8a87}.fg{display:grid;gap:10
 <div class="me"><span class="av" id="av"></span><b id="nm"></b><br><small id="rl2" style="margin-left:42px;opacity:.8"></small><button onclick="nav('pw')">Profil / Password</button><button onclick="out()">Keluar / Logout</button></div></aside>
 <main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button> <button onclick="nav('frm')">+ Permintaan Baru</button></div></div><div id="c"></div></main></div>
 
+<!-- Modal Surat Resmi -->
 <div id="ov"><div class="bar2"><button onclick="window.print()">&#128424; Cetak / Simpan PDF</button> <button class="o" onclick="document.getElementById('ov').style.display='none'">Tutup</button></div><div id="sr"></div></div>
+
+<!-- Modal Detail Permintaan (Fitur 3) -->
+<div id="dtlOv"><div class="mdl mdl-lg"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dfe8e5;padding-bottom:10px">
+<h3 style="margin:0;color:var(--tx)">&#128065; Rincian Lengkap Permintaan</h3>
+<span id="dtlStatusBadge"></span></div>
+<div id="dtlContent" style="margin-top:12px;max-height:68vh;overflow-y:auto;padding-right:4px"></div>
+<div style="margin-top:14px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #dfe8e5;padding-top:12px">
+<div><button class="s" id="dtlBtnSurat">&#128196; Lihat Surat Resmi</button></div>
+<div><button class="o" onclick="document.getElementById('dtlOv').style.display='none'">Tutup</button></div></div></div></div>
 
 <script src="config.js"></script>
 <script>
@@ -53,8 +69,9 @@ const $ = s => document.querySelector(s);
 const MODE = 'user';
 const API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
 const BASE_PAGE = location.origin + location.pathname.replace(/[^/]*$/, '');
-let T = store.get('t_user'), ME = null, RL = [], RL_LOADED = false, V = 'frm', LOGOS = ['', ''], LIMIT = 50, QT = null;
-const ov = $('#ov');
+let T = store.get('t_user'), ME = null, RL = [], RL_LOADED = false, JENIS_LIST = [], RUANG_LIST = [];
+let V = 'frm', LOGOS = ['', ''], LIMIT = 50, QT = null;
+const ov = $('#ov'), dtlOv = $('#dtlOv');
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pd = s => {
@@ -143,6 +160,8 @@ async function doLogin() {
   T = x.token;
   store.set('t_user', T);
   RL = []; RL_LOADED = false;
+  if (Array.isArray(x.jenis)) JENIS_LIST = x.jenis;
+  if (Array.isArray(x.ruangan)) RUANG_LIST = x.ruangan;
   enterApp(x.user);
 }
 
@@ -154,6 +173,8 @@ async function start() {
   const r = await call('boot', { mode: MODE });
   setBtn($('#btnLogin'), false, 'Masuk ke Aplikasi \u2192');
   if (!r.ok) { if (!r.expired) resetToLogin(r.err); return; }
+  if (Array.isArray(r.data.jenis)) JENIS_LIST = r.data.jenis;
+  if (Array.isArray(r.data.ruangan)) RUANG_LIST = r.data.ruangan;
   enterApp(r.data.user);
 }
 
@@ -193,6 +214,13 @@ function nav(v, forceReload) {
   else form();
 }
 function reloadView() { nav(V, true); }
+
+async function ensureJenisList() {
+  if (JENIS_LIST.length) return JENIS_LIST;
+  const r = await call('jenisList');
+  if (r && r.ok) JENIS_LIST = r.data || [];
+  return JENIS_LIST;
+}
 
 async function reqView(force) {
   if (!RL_LOADED || force) {
@@ -251,24 +279,103 @@ function rl() {
   $('#info').textContent = 'Menampilkan ' + shown.length + ' dari ' + L.length + ' hasil (total ' + RL.length + ' permintaan)';
   const rowsHtml = shown.map(x => {
     const idEsc = esc(x.id);
-    return '<tr><td>' + idEsc + '</td><td>' + esc(x.tanggal) + '</td><td><b>' + esc(x.jenis) + '</b><br>' + esc(x.data_baru) + '</td><td><span class="stt ' + esc(x.status) + '">' + esc(x.status) + '</span>' + (x.catatan ? '<br><small>' + esc(x.catatan) + '</small>' : '') + '</td><td style="white-space:nowrap"><button class="s" onclick="letter(\'' + idEsc + '\')">Surat</button></td></tr>';
+    return '<tr><td><b>' + idEsc + '</b></td><td>' + esc(x.tanggal) + '</td><td><b>' + esc(x.jenis) + '</b><br><small style="color:#555">' + esc(x.data_baru.slice(0, 45)) + (x.data_baru.length > 45 ? '...' : '') + '</small></td><td><span class="stt ' + esc(x.status) + '">' + esc(x.status) + '</span>' + (x.catatan ? '<br><small>' + esc(x.catatan) + '</small>' : '') + '</td><td style="white-space:nowrap;display:flex;gap:4px">' +
+      '<button class="v" title="Lihat Detail" onclick="viewDetail(\'' + idEsc + '\')">&#128065; Detail</button> ' +
+      '<button class="s" title="Lihat Surat Resmi" onclick="letter(\'' + idEsc + '\')">&#128196; Surat</button></td></tr>';
   }).join('') || '<tr><td colspan="5">Tidak ada data</td></tr>';
   const moreHtml = L.length > LIMIT ? '<div style="text-align:center;margin-top:12px"><button class="o" onclick="LIMIT+=50;rl()">Tampilkan lebih banyak (' + (L.length - LIMIT) + ' lagi)</button></div>' : '';
-  $('#rt').innerHTML = '<table><tr><th>No</th><th>Tanggal</th><th>Jenis / Perubahan</th><th>Status</th><th></th></tr>' + rowsHtml + '</table>' + moreHtml;
+  $('#rt').innerHTML = '<table><tr><th>No</th><th>Tanggal</th><th>Jenis / Perubahan</th><th>Status</th><th>Aksi</th></tr>' + rowsHtml + '</table>' + moreHtml;
 }
 
-function form() {
+// ==========================================
+// FITUR 3: DETAIL LENGKAP PERMINTAAN (USER)
+// ==========================================
+function viewDetail(id) {
+  const item = RL.find(x => x.id === id);
+  if (!item) return alert('Data permintaan tidak ditemukan');
+  $('#dtlStatusBadge').innerHTML = '<span class="stt ' + esc(item.status) + '" style="font-size:13px;padding:4px 12px">' + esc(item.status) + '</span>';
+  
+  const qrUrl = u => 'https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=' + encodeURIComponent(u);
+  const vuPemohon = BASE_PAGE + 'verify.html?id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(item.kode);
+  const isDone = item.status === 'Selesai';
+  const kodeAdm = item.kode_admin || item.kode;
+  const vuAdmin = BASE_PAGE + 'verify.html?role=admin&id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(kodeAdm);
+
+  let adminSection = '<div style="color:#777;font-style:italic">Permintaan belum diselesaikan oleh petugas SIMRS.</div>';
+  if (item.status === 'Selesai') {
+    adminSection = [
+      '<div style="display:flex;gap:12px;align-items:center">',
+      '<img src="' + qrUrl(vuAdmin) + '" width="64" height="64" style="border:1px solid #ccc;border-radius:6px;padding:2px">',
+      '<div>',
+      '<b>Diselesaikan oleh:</b> ' + esc(item.admin_nama || 'Petugas SIMRS') + '<br>',
+      '<b>Waktu Selesai:</b> ' + esc(item.tgl_selesai || '-') + '<br>',
+      '<b>Kode Validasi Admin:</b> <span style="font-family:monospace;background:#eee;padding:1px 5px;border-radius:4px">' + esc(kodeAdm) + '</span>',
+      '</div></div>'
+    ].join('');
+  }
+
+  $('#dtlContent').innerHTML = [
+    '<div class="dtl-box">',
+    '<div class="fg">',
+    '<div><small style="color:#667;font-weight:bold">NOMOR TIKET / PPD</small><br><b style="font-size:16px;color:var(--tx)">' + esc(item.id) + '</b></div>',
+    '<div><small style="color:#667;font-weight:bold">WAKTU PENGAJUAN</small><br>' + esc(item.tanggal) + '</div>',
+    '<div><small style="color:#667;font-weight:bold">PEMOHON</small><br><b>' + esc(item.nama) + '</b></div>',
+    '<div><small style="color:#667;font-weight:bold">RUANGAN / UNIT</small><br><b>' + esc(item.ruangan) + '</b></div>',
+    '</div></div>',
+
+    '<div style="margin-top:10px"><small style="color:#667;font-weight:bold">JENIS DATA PERUBAHAN</small><br><span style="background:#e2ece9;padding:4px 8px;border-radius:5px;font-weight:bold;color:var(--tx)">' + esc(item.jenis) + '</span></div>',
+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">',
+    '<div class="dtl-lama"><b>Data Semula / Nomor Terkait:</b><div style="margin-top:4px;white-space:pre-wrap;word-break:break-word">' + esc(item.data_lama || '-') + '</div></div>',
+    '<div class="dtl-baru"><b>Perubahan Data yang Diminta:</b><div style="margin-top:4px;white-space:pre-wrap;word-break:break-word">' + esc(item.data_baru) + '</div></div>',
+    '</div>',
+
+    '<div class="dtl-box" style="margin-top:10px"><b>Alasan / Keterangan Pemohon:</b><div style="margin-top:4px;white-space:pre-wrap">' + esc(item.alasan) + '</div></div>',
+
+    item.catatan ? '<div class="dtl-box" style="background:#fff9e6;border-color:#fae29c;margin-top:10px"><b>Catatan Admin SIMRS:</b><div style="margin-top:4px;white-space:pre-wrap">' + esc(item.catatan) + '</div></div>' : '',
+
+    '<div class="dtl-box" style="margin-top:10px">',
+    '<div style="font-weight:bold;margin-bottom:6px">Status Pemrosesan Petugas SIMRS:</div>',
+    adminSection,
+    '</div>',
+
+    '<div style="display:flex;gap:12px;align-items:center;background:#f3f7f6;padding:10px;border-radius:8px;margin-top:10px">',
+    '<img src="' + qrUrl(vuPemohon) + '" width="60" height="60" style="border:1px solid #ccc;border-radius:6px;padding:2px">',
+    '<div><small style="color:#555">Validasi Digital Pemohon (Pengganti TTE)</small><br><b>Kode Pemohon:</b> <span style="font-family:monospace;background:#eee;padding:1px 5px;border-radius:4px">' + esc(item.kode) + '</span><br><small style="color:#777">Pindai QR Code untuk verifikasi otentikasi dokumen pengajuan.</small></div>',
+    '</div>'
+  ].join('');
+
+  $('#dtlBtnSurat').onclick = () => { dtlOv.style.display = 'none'; letter(item.id); };
+  dtlOv.style.display = 'block';
+}
+
+// ==========================================
+// FORMULIR PENGAJUAN (TERKONEKSI KE MASTER JENIS DATA)
+// ==========================================
+async function form() {
+  await ensureJenisList();
+  const jnOpts = (JENIS_LIST.length ? JENIS_LIST.filter(j => j.aktif !== 'N').map(j => j.nama) : [
+    'Data Pasien (Identitas / NIK / Nama / Tgl Lahir)',
+    'Data Kunjungan / Registrasi',
+    'Data Tindakan / Layanan',
+    'Data Billing / Tarif / Kasir',
+    'Data Resep / Farmasi / Obat',
+    'Data Diagnosa / ICD-10 / ICD-9',
+    'Lainnya'
+  ]).map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
+
   $('#c').innerHTML = [
     '<div class="card" style="max-width:720px">',
     '<div class="fg"><div><label>Nama Pemohon</label><input value="' + esc(ME.nama) + '" disabled></div><div><label>Ruangan</label><input value="' + esc(ME.ruangan) + '" disabled></div></div>',
-    '<label>Jenis Data</label><select id="j"><option>Data Pasien (identitas)</option><option>Data Kunjungan / Registrasi</option><option>Data Tindakan / Layanan</option><option>Data Billing / Tarif</option><option>Data Resep / Obat</option><option>Lainnya</option></select>',
-    '<label>Data Semula / No. RM / Nomor Terkait</label><textarea id="l" rows="2"></textarea>',
-    '<label>Perubahan Data yang Diminta *</label><textarea id="n" rows="3"></textarea>',
-    '<label>Keterangan / Alasan Perubahan *</label><textarea id="a" rows="3"></textarea>',
+    '<label>Jenis Data (Master Jenis Data) *</label><select id="j">' + jnOpts + '</select>',
+    '<label>Data Semula / No. RM / Nomor Terkait</label><textarea id="l" rows="2" placeholder="Contoh: No RM 123456, Nama Semula: John Doe..."></textarea>',
+    '<label>Perubahan Data yang Diminta *</label><textarea id="n" rows="3" placeholder="Tuliskan data yang benar/baru secara spesifik..."></textarea>',
+    '<label>Keterangan / Alasan Perubahan *</label><textarea id="a" rows="3" placeholder="Alasan mengapa data tersebut perlu diubah..."></textarea>',
     '<label style="font-weight:normal"><input type="checkbox" id="ck" style="width:auto"> Saya menyatakan permintaan ini dibuat sendiri oleh saya dan data di atas benar (pengganti TTE).</label><br>',
     '<button id="btnSub" onclick="submitReq()">Kirim &amp; Tampilkan Surat</button> <span id="frmMsg" style="color:#c0392b"></span></div>'
   ].join('');
 }
+
 async function submitReq() {
   if (!$('#ck').checked) return $('#frmMsg').textContent = 'Centang pernyataan validasi dahulu';
   const btn = $('#btnSub');
@@ -325,5 +432,6 @@ async function letter(idOrObj) {
   ].join('');
   ov.style.display = 'block';
 }
+
 start();
 </script></body></html>
