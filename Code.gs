@@ -1,6 +1,6 @@
 // ===== KONFIGURASI =====
 const CFG = {
-  SALT: 'GANTI-DENGAN-KATA-RAHASIA',   // ganti sebelum dipakai (jangan ubah jika sudah ada user tersimpan)
+  SALT: 'GANTI-DENGAN-KATA-RAHASIA',   // samakan dengan yang sudah dipakai agar password lama tetap cocok
   LOGO_KIRI: '1HB04HnTLm_IwQMlky_5zuisA5P8IHSBe',   // logo Pemprov Sulteng (Drive)
   LOGO_KANAN: '1hItapw-S3KYdXW5CYEfhuGtEffS1NwOU',  // logo Berani Melayani (Drive)
   TZ: 'Asia/Makassar'
@@ -104,34 +104,66 @@ function kode(id, u, tgl) {
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function verifyDoc(id, k, role) {
+  const r = rows('Requests', CACHE_REQS, 120).find(x => x.id === id);
+  const isAdminQR = role === 'admin';
+  const ok = Boolean(r && (isAdminQR
+    ? r.status === 'Selesai' && ((r.kode_admin && r.kode_admin === k) || (!r.kode_admin && r.kode === k))
+    : r.kode === k));
+  if (!ok) return { ok: true, valid: false, role: isAdminQR ? 'admin' : 'user' };
+  return {
+    ok: true,
+    valid: true,
+    role: isAdminQR ? 'admin' : 'user',
+    data: {
+      id: r.id,
+      nama: r.nama,
+      ruangan: r.ruangan,
+      tanggal: r.tanggal,
+      status: r.status,
+      admin_nama: r.admin_nama || '',
+      tgl_selesai: r.tgl_selesai || ''
+    }
+  };
+}
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.page === 'verify') {
-    const r = rows('Requests', CACHE_REQS, 120).find(x => x.id === p.id);
-    const isAdminQR = p.role === 'admin';
-    const ok = r && (isAdminQR
-      ? r.status === 'Selesai' && ((r.kode_admin && r.kode_admin === p.k) || (!r.kode_admin && r.kode === p.k))
-      : r.kode === p.k);
+    const v = verifyDoc(p.id, p.k, p.role);
+    const isAdminQR = v.role === 'admin';
     let info = '<p>Data tidak ditemukan atau kode tidak cocok.</p>';
-    if (ok) {
-      info = '<p>No: <b>' + escHtml(r.id) + '</b><br>Pemohon: <b>' + escHtml(r.nama) + '</b> (' + escHtml(r.ruangan) + ')' +
-        '<br>Diajukan: ' + escHtml(r.tanggal) + '<br>Status: <b>' + escHtml(r.status) + '</b>' +
-        (r.status === 'Selesai' && r.admin_nama ? '<br>Diselesaikan oleh: <b>' + escHtml(r.admin_nama) + '</b>' + (r.tgl_selesai ? ' (' + escHtml(r.tgl_selesai) + ')' : '') : '') +
+    if (v.valid) {
+      const d = v.data;
+      info = '<p>No: <b>' + escHtml(d.id) + '</b><br>Pemohon: <b>' + escHtml(d.nama) + '</b> (' + escHtml(d.ruangan) + ')' +
+        '<br>Diajukan: ' + escHtml(d.tanggal) + '<br>Status: <b>' + escHtml(d.status) + '</b>' +
+        (d.status === 'Selesai' && d.admin_nama ? '<br>Diselesaikan oleh: <b>' + escHtml(d.admin_nama) + '</b>' + (d.tgl_selesai ? ' (' + escHtml(d.tgl_selesai) + ')' : '') : '') +
         '</p><p>' + (isAdminQR ? 'Diselesaikan dan divalidasi oleh Admin SIMRS melalui akun terautentikasi.' : 'Dibuat langsung oleh pemohon melalui akun terautentikasi.') + '</p>';
     }
     return HtmlService.createHtmlOutput(
-      '<body style="font-family:Arial;padding:24px;max-width:520px;margin:auto"><h2 style="color:' + (ok ? '#2e8b57' : '#c0392b') + '">' +
-      (ok ? (isAdminQR ? '✔ Validasi Admin SIMRS VALID' : '✔ Dokumen VALID') : '✖ Dokumen TIDAK VALID') + '</h2>' + info + '</body>'
+      '<body style="font-family:Arial;padding:24px;max-width:520px;margin:auto"><h2 style="color:' + (v.valid ? '#2e8b57' : '#c0392b') + '">' +
+      (v.valid ? (isAdminQR ? '✔ Validasi Admin SIMRS VALID' : '✔ Dokumen VALID') : '✖ Dokumen TIDAK VALID') + '</h2>' + info + '</body>'
     ).setTitle('Verifikasi');
   }
+  return jsonOut({ ok: true, service: 'SIMGOS PPD API' });
+}
 
-  const isAdmin = p.page === 'admin';
-  const t = HtmlService.createTemplateFromFile(isAdmin ? 'Admin' : 'User');
-  t.base = ScriptApp.getService().getUrl() || '';
-  return t.evaluate()
-    .setTitle(isAdmin ? 'Admin · Permintaan Perubahan Data SIMGOS' : 'Permintaan Perubahan Data SIMGOS')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    const action = body.action;
+    if (action === 'login') return jsonOut(login(body.u, body.pw, body.mode));
+    if (action === 'logos') return jsonOut({ ok: true, data: logos() });
+    if (action === 'verify') return jsonOut(verifyDoc(body.id, body.k, body.role));
+    if (action === 'api') return jsonOut(api(body.t, body.a, body.p));
+    return jsonOut({ ok: false, err: 'Action tidak dikenali' });
+  } catch (err) {
+    return jsonOut({ ok: false, err: err && err.message ? err.message : String(err) });
+  }
 }
 
 function login(u, pw, mode) {
@@ -228,7 +260,7 @@ const ACT = {
   reqGet: (s, p, adm) => {
     const r = rows('Requests', CACHE_REQS, 120).find(x => x.id === p.id);
     if (!r || (!adm && r.username !== s.u)) throw new Error('Tidak ditemukan');
-    return { r: r, base: ScriptApp.getService().getUrl() || '' };
+    return { r: r };
   },
   pwd: (s, p) => {
     const u = rows('Users', CACHE_USERS, 300).find(x => x.username === s.u);

@@ -1,12 +1,12 @@
-<!DOCTYPE html><html><head><base target="_top"><meta charset="utf-8">
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permintaan Perubahan Data SIMGOS</title>
 <style>
 :root{--sb:#17554f;--pri:#23857a;--g:#5a9a2f;--bg:#eef4f2;--o:#e8870e;--pu:#7c3aed;--r:#d11a2a;--tx:#12403b}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#222;font-size:13.5px}
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(135deg,#123f3b 30%,#3d9c92)}
 .lb{background:#fff;border-radius:18px;padding:32px 30px;width:410px;max-width:100%;text-align:center;box-shadow:0 20px 50px #0005}
 .lb img{height:70px;padding:8px;background:#e6f3f0;border-radius:14px}.lb h2{margin:12px 0 4px;color:var(--tx)}.lb p{margin:0 0 16px;color:#5a7a76;font-size:12.5px}
-.badge{display:inline-block;background:#e6f3f0;color:var(--sb);font-size:11px;font-weight:bold;padding:3px 10px;border-radius:99px;margin-bottom:8px;letter-spacing:.5px}
-.lb label,.card label,.mdl label{display:block;text-align:left;font-weight:bold;font-size:12px;margin-top:8px}
+.lb label,.card label{display:block;text-align:left;font-weight:bold;font-size:12px;margin-top:8px}
 input,select,textarea{width:100%;padding:10px;margin:4px 0 6px;border:1px solid #cfd8d6;border-radius:8px;font:inherit;background:#f9fbfb}
 button{background:var(--pri);color:#fff;border:0;padding:9px 14px;border-radius:7px;cursor:pointer;font:inherit;font-weight:bold}
 button:disabled{opacity:.6;cursor:wait}
@@ -23,29 +23,24 @@ main{margin-left:250px;flex:1;min-width:0}.top{background:#fff;padding:14px 24px
 .bar{height:10px;border-radius:5px;background:#e3eae8;margin:3px 0 10px}.bar i{display:block;height:100%;border-radius:5px;background:var(--g)}
 table{width:100%;border-collapse:collapse}th{background:var(--pri);color:#fff;text-align:left}td,th{padding:8px;border-bottom:1px solid #e3eae8;vertical-align:top}
 .stt{padding:2px 9px;border-radius:10px;font-size:12px;color:#fff;font-weight:bold;display:inline-block}.Menunggu{background:var(--o)}.Disetujui{background:var(--pu)}.Selesai{background:var(--g)}.Ditolak{background:var(--r)}
-button.s{background:var(--g)}button.d{background:var(--r)}button.o{background:#7a8a87}.fg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-#ov,#stOv{display:none;position:fixed;inset:0;background:#000a;overflow:auto;z-index:9}#ov .bar2{text-align:center;padding:10px}
-.mdl{background:#fff;max-width:420px;margin:10vh auto;border-radius:12px;padding:20px;box-shadow:0 10px 30px #0004}
+button.s{background:var(--g)}button.o{background:#7a8a87}.fg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#ov{display:none;position:fixed;inset:0;background:#000a;overflow:auto;z-index:9}#ov .bar2{text-align:center;padding:10px}
 #sr{background:#fff;width:210mm;min-height:295mm;margin:0 auto 20px;padding:12mm 18mm;font-family:'Times New Roman',serif;font-size:12pt;color:#000;display:flex;flex-direction:column}
 .kop{display:flex;align-items:center;border-bottom:4px double #000;padding-bottom:6px;font-family:Arial,sans-serif;text-align:center}.kop img{height:75px}.kop div{flex:1;font-size:9.5pt;line-height:1.3}.kop h4{margin:0;font-size:13pt}.kop h3{margin:0;font-size:14.5pt}
 #sr table td{border:0;padding:3px 4px}#sr .bd td{border:1px solid #000;padding:6px}.val{margin-top:auto;border:2px solid #66bdb7;border-radius:6px;padding:8px 10px;font-size:9.5pt;font-family:Arial;line-height:1.45}
 @media(max-width:800px){aside{position:static;width:100%}main{margin:0}.two{grid-template-columns:1fr}}
 @media print{body *{visibility:hidden}#sr,#sr *{visibility:visible}#sr{position:absolute;left:0;top:0;margin:0;width:100%}#ov{background:#fff}.bar2{display:none}@page{size:A4;margin:0}}
 </style></head><body>
-<div id="login" data-base="<?= base ?>"><div class="lb"><img id="lg" style="display:none"><div class="badge">PANEL ADMIN SIMRS</div><h2>PERMINTAAN PERUBAHAN DATA SIMGOS</h2><p>Portal Pengelolaan &amp; Verifikasi Perubahan Data</p>
-<label>Username Admin</label><input id="u" placeholder="Masukkan username admin" autocomplete="username"><label>Password</label><input id="p" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><button id="btnLogin" onclick="doLogin()">Masuk sebagai Admin &#8594;</button><div id="loginErr" style="color:#c0392b;margin-top:8px;min-height:18px"></div><small>UPT. RSUD Undata &middot; Instalasi SIMRS</small></div></div>
+<div id="login"><div class="lb"><img id="lg" style="display:none"><h2>PERMINTAAN PERUBAHAN DATA SIMGOS</h2><p>Portal Pemohon &middot; Pengajuan Perubahan Data Rumah Sakit</p>
+<label>Username</label><input id="u" placeholder="Masukkan username" autocomplete="username"><label>Password</label><input id="p" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><button id="btnLogin" onclick="doLogin()">Masuk ke Aplikasi &#8594;</button><div id="loginErr" style="color:#c0392b;margin-top:8px;min-height:18px"></div><small>UPT. RSUD Undata &middot; Instalasi SIMRS</small></div></div>
 
-<div id="shell"><aside><div class="br"><img id="lg2" style="display:none"><div><b>Admin Perubahan Data</b><small>SIMGOS &middot; RSUD Undata</small></div></div><div class="mn">MENU ADMIN</div><div id="menu"></div>
+<div id="shell"><aside><div class="br"><img id="lg2" style="display:none"><div><b>Permintaan Perubahan Data</b><small>SIMGOS &middot; RSUD Undata</small></div></div><div class="mn">MENU UTAMA</div><div id="menu"></div>
 <div class="me"><span class="av" id="av"></span><b id="nm"></b><br><small id="rl2" style="margin-left:42px;opacity:.8"></small><button onclick="nav('pw')">Profil / Password</button><button onclick="out()">Keluar / Logout</button></div></aside>
-<main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button></div></div><div id="c"></div></main></div>
+<main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button> <button onclick="nav('frm')">+ Permintaan Baru</button></div></div><div id="c"></div></main></div>
 
 <div id="ov"><div class="bar2"><button onclick="window.print()">&#128424; Cetak / Simpan PDF</button> <button class="o" onclick="document.getElementById('ov').style.display='none'">Tutup</button></div><div id="sr"></div></div>
 
-<div id="stOv"><div class="mdl"><h3 style="margin-top:0;color:var(--tx)">Proses Permintaan</h3><div id="stId" style="font-size:12px;color:#5a7a76;margin-bottom:8px"></div>
-<label>Status</label><select id="stVal"><option>Menunggu</option><option>Disetujui</option><option>Ditolak</option><option>Selesai</option></select>
-<label>Catatan (opsional)</label><textarea id="stCat" rows="3" placeholder="Tambahkan catatan jika diperlukan..."></textarea>
-<div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end"><button class="o" onclick="document.getElementById('stOv').style.display='none'">Batal</button><button id="stSaveBtn" onclick="saveSt()">Simpan</button></div></div></div>
-
+<script src="config.js"></script>
 <script>
 const store = {
   get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
@@ -55,10 +50,11 @@ const store = {
   lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 };
 const $ = s => document.querySelector(s);
-const MODE = 'admin';
-const BASE = ($('#login') && $('#login').getAttribute('data-base')) || '';
-let T = store.get('t_admin'), ME = null, RL = [], RL_LOADED = false, UL = null, V = 'req', LOGOS = ['', ''], LIMIT = 50, QT = null, EDIT_ID = '';
-const ov = $('#ov'), stOv = $('#stOv');
+const MODE = 'user';
+const API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
+const BASE_PAGE = location.origin + location.pathname.replace(/[^/]*$/, '');
+let T = store.get('t_user'), ME = null, RL = [], RL_LOADED = false, V = 'frm', LOGOS = ['', ''], LIMIT = 50, QT = null;
+const ov = $('#ov');
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pd = s => {
@@ -73,24 +69,41 @@ function setBtn(el, busy, text) {
 }
 function showLoginErr(msg) { $('#loginErr').textContent = msg || ''; }
 function resetToLogin(msg) {
-  T = null; ME = null; RL = []; RL_LOADED = false; UL = null; store.clear();
+  T = null; ME = null; RL = []; RL_LOADED = false; store.clear();
   $('#shell').style.display = 'none';
   $('#login').style.display = 'flex';
-  setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
+  setBtn($('#btnLogin'), false, 'Masuk ke Aplikasi \u2192');
   if (msg) showLoginErr(msg);
 }
 
-function call(a, p) {
-  return new Promise(r => {
-    google.script.run
-      .withSuccessHandler(x => {
-        if (!x) return r({ ok: false, err: 'Respons server kosong' });
-        if (x.expired) { resetToLogin(x.err || 'Sesi habis, silakan login ulang'); return r(x); }
-        r(x);
-      })
-      .withFailureHandler(e => r({ ok: false, err: e && e.message ? e.message : 'Gagal menghubungi server' }))
-      .api(T, a, p);
-  });
+async function postGas(payload) {
+  if (!API_URL || API_URL.indexOf('PASTE_DEPLOYMENT_ID') !== -1) {
+    return { ok: false, err: 'API_URL belum diatur di file config.js' };
+  }
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      credentials: 'omit',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      return { ok: false, err: 'Respons server bukan JSON valid (pastikan akses deployment: Anyone)' };
+    }
+  } catch (e) {
+    return { ok: false, err: 'Gagal menghubungi server: ' + (e && e.message ? e.message : e) };
+  }
+}
+
+async function call(a, p) {
+  const x = await postGas({ action: 'api', t: T, a: a, p: p });
+  if (!x) return { ok: false, err: 'Respons server kosong' };
+  if (x.expired) resetToLogin(x.err || 'Sesi habis, silakan login ulang');
+  return x;
 }
 
 function applyLogos(l) {
@@ -104,7 +117,7 @@ function applyLogos(l) {
   }
 }
 
-(function loadLogos() {
+(async function loadLogos() {
   try {
     const raw = store.lget('simgos_logos_v1');
     if (raw) {
@@ -112,38 +125,25 @@ function applyLogos(l) {
       if (obj && Date.now() - obj.ts < 21600000 && Array.isArray(obj.d)) { applyLogos(obj.d); return; }
     }
   } catch (e) {}
-  google.script.run
-    .withSuccessHandler(l => {
-      if (Array.isArray(l)) {
-        applyLogos(l);
-        if (l[0] || l[1]) store.lset('simgos_logos_v1', JSON.stringify({ ts: Date.now(), d: l }));
-      }
-    })
-    .withFailureHandler(() => {})
-    .logos();
+  const r = await postGas({ action: 'logos' });
+  if (r && r.ok && Array.isArray(r.data)) {
+    applyLogos(r.data);
+    if (r.data[0] || r.data[1]) store.lset('simgos_logos_v1', JSON.stringify({ ts: Date.now(), d: r.data }));
+  }
 })();
 
-function doLogin() {
+async function doLogin() {
   const u = $('#u').value.trim(), p = $('#p').value;
   if (!u || !p) return showLoginErr('Masukkan username dan password');
   showLoginErr('');
   setBtn($('#btnLogin'), true, 'Memproses...');
-  google.script.run
-    .withSuccessHandler(x => {
-      setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
-      if (!x || !x.ok) return showLoginErr((x && x.err) || 'Login gagal');
-      T = x.token;
-      store.set('t_admin', T);
-      const hasReqs = Array.isArray(x.reqs);
-      RL = hasReqs ? x.reqs : [];
-      RL_LOADED = hasReqs;
-      enterApp(x.user);
-    })
-    .withFailureHandler(e => {
-      setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
-      showLoginErr((e && e.message) || 'Gagal terhubung ke server');
-    })
-    .login(u, p, MODE);
+  const x = await postGas({ action: 'login', u: u, pw: p, mode: MODE });
+  setBtn($('#btnLogin'), false, 'Masuk ke Aplikasi \u2192');
+  if (!x || !x.ok) return showLoginErr((x && x.err) || 'Login gagal');
+  T = x.token;
+  store.set('t_user', T);
+  RL = []; RL_LOADED = false;
+  enterApp(x.user);
 }
 
 function out() { resetToLogin(''); }
@@ -152,17 +152,14 @@ async function start() {
   if (!T) return;
   setBtn($('#btnLogin'), true, 'Memulihkan sesi...');
   const r = await call('boot', { mode: MODE });
-  setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
+  setBtn($('#btnLogin'), false, 'Masuk ke Aplikasi \u2192');
   if (!r.ok) { if (!r.expired) resetToLogin(r.err); return; }
-  const hasReqs = Array.isArray(r.data.reqs);
-  RL = hasReqs ? r.data.reqs : [];
-  RL_LOADED = hasReqs;
   enterApp(r.data.user);
 }
 
 function enterApp(user) {
   try {
-    if (!user || user.role !== 'admin') return resetToLogin('Akun ini bukan admin');
+    if (!user) return resetToLogin('Data pengguna tidak valid');
     ME = user;
     $('#login').style.display = 'none';
     $('#shell').style.display = 'block';
@@ -170,12 +167,12 @@ function enterApp(user) {
     $('#nm').textContent = ME.nama || ME.u;
     $('#rl2').textContent = (ME.ruangan || '-') + ' \u00b7 ' + ME.role;
     const M = [
-      ['req', '&#128203; Permintaan Masuk'],
-      ['usr', '&#128101; Manajemen User'],
+      ['frm', '&#128221; Buat Permintaan'],
+      ['req', '&#128344; Riwayat Saya'],
       ['pw', '&#128273; Ganti Password']
     ];
     $('#menu').innerHTML = M.map(m => '<a data-v="' + m[0] + '" onclick="nav(\'' + m[0] + '\')">' + m[1] + '</a>').join('');
-    nav('req', false);
+    nav('frm', false);
   } catch (e) {
     resetToLogin('Gagal membuka halaman: ' + (e && e.message ? e.message : e));
   }
@@ -185,15 +182,15 @@ function nav(v, forceReload) {
   V = v;
   document.querySelectorAll('#menu a').forEach(a => { a.className = a.dataset.v === v ? 'on' : ''; });
   const t = {
-    req: ['Manajemen Permintaan & Dashboard', 'Monitoring permintaan perubahan data SIMGOS'],
-    usr: ['Manajemen User', 'Kelola akun pengguna aplikasi'],
+    frm: ['Buat Permintaan Perubahan Data', 'Isi form, surat akan muncul otomatis setelah dikirim'],
+    req: ['Riwayat Permintaan Saya', 'Monitoring permintaan perubahan data SIMGOS'],
     pw: ['Ganti Password', 'Amankan akun Anda']
   }[v];
   $('#tt').textContent = t[0];
   $('#sb').textContent = t[1];
   if (v === 'req') reqView(Boolean(forceReload));
-  else if (v === 'usr') users(Boolean(forceReload));
-  else pw();
+  else if (v === 'pw') pw();
+  else form();
 }
 function reloadView() { nav(V, true); }
 
@@ -206,10 +203,6 @@ async function reqView(force) {
     RL_LOADED = true;
   }
   LIMIT = 50;
-  renderDashboard();
-}
-
-function renderDashboard() {
   const n = s => RL.filter(x => x.status === s).length;
   const K = [
     ['TOTAL', RL.length, 'Semua permintaan', '#23857a'],
@@ -221,16 +214,14 @@ function renderDashboard() {
   const col = { Selesai: '#5a9a2f', Disetujui: '#7c3aed', Menunggu: '#e8870e', Ditolak: '#d11a2a' };
   let ac = 0;
   const cg = RL.length ? Object.keys(col).map(s => { const a = ac; ac += n(s) / RL.length * 100; return col[s] + ' ' + a + '% ' + ac + '%'; }).join(',') : '#dde6e4 0 100%';
-  const rg = {};
-  RL.forEach(x => { rg[x.ruangan] = (rg[x.ruangan] || 0) + 1; });
-  const tp = Object.entries(rg).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const jg = {};
+  RL.forEach(x => { jg[x.jenis] = (jg[x.jenis] || 0) + 1; });
+  const tp = Object.entries(jg).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const mx = tp.length ? tp[0][1] : 1;
-  const ru = [...new Set(RL.map(x => x.ruangan))].sort();
 
   const kpiHtml = K.map(k => '<div class="k" style="border-color:' + k[3] + '"><small>' + k[0] + '</small><b>' + k[1] + '</b><small style="font-weight:normal">' + k[2] + '</small></div>').join('');
   const legendHtml = Object.keys(col).map(s => '<div><span style="color:' + col[s] + '">&#9632;</span> <b>' + s + '</b> &mdash; ' + n(s) + '</div>').join('');
   const barHtml = tp.map(t => '<b>' + esc(t[0]) + '</b> <span style="float:right">' + t[1] + ' permintaan</span><div class="bar"><i style="width:' + (t[1] / mx * 100) + '%"></i></div>').join('') || 'Belum ada data';
-  const ruOpts = ru.map(x => '<option>' + esc(x) + '</option>').join('');
   const pct = RL.length ? Math.round(n('Selesai') / RL.length * 100) : 0;
 
   $('#c').innerHTML = [
@@ -238,103 +229,57 @@ function renderDashboard() {
     '<div class="fg">',
     '<div><label>Tanggal Awal</label><input type="date" id="fa" onchange="LIMIT=50;rl()"></div>',
     '<div><label>Tanggal Akhir</label><input type="date" id="fb" onchange="LIMIT=50;rl()"></div>',
-    '<div><label>Ruangan</label><select id="fr" onchange="LIMIT=50;rl()"><option value="">Semua</option>' + ruOpts + '</select></div>',
     '<div><label>Status</label><select id="fs" onchange="LIMIT=50;rl()"><option value="">Semua</option><option>Menunggu</option><option>Disetujui</option><option>Ditolak</option><option>Selesai</option></select></div>',
-    '<div><label>Cari</label><input id="fq" placeholder="No / nama / isi..." oninput="debouncedRl()"></div>',
+    '<div><label>Cari</label><input id="fq" placeholder="No / jenis / isi..." oninput="debouncedRl()"></div>',
     '</div><small id="info"></small></div>',
     '<div class="gr" style="margin-bottom:16px">' + kpiHtml + '</div>',
     '<div class="two">',
     '<div class="card"><h3>Distribusi Status</h3><div style="display:flex;gap:18px;align-items:center"><div class="dn" style="background:conic-gradient(' + cg + ')"><i>' + pct + '%</i></div><div>' + legendHtml + '</div></div></div>',
-    '<div class="card"><h3>Permintaan per Ruangan</h3>' + barHtml + '</div>',
+    '<div class="card"><h3>Ringkasan Jenis Permintaan</h3>' + barHtml + '</div>',
     '</div>',
-    '<div class="card"><h3>Daftar Permintaan</h3><div id="rt"></div></div>'
+    '<div class="card"><h3>Daftar Permintaan Saya</h3><div id="rt"></div></div>'
   ].join('');
   rl();
 }
 
-function resetFilter() { $('#fa').value = $('#fb').value = $('#fq').value = $('#fr').value = $('#fs').value = ''; LIMIT = 50; rl(); }
+function resetFilter() { $('#fa').value = $('#fb').value = $('#fq').value = $('#fs').value = ''; LIMIT = 50; rl(); }
 function debouncedRl() { clearTimeout(QT); QT = setTimeout(() => { LIMIT = 50; rl(); }, 120); }
 function rl() {
-  const fa = $('#fa').value, fb = $('#fb').value, fr = $('#fr').value, fs = $('#fs').value, q = $('#fq').value.toLowerCase();
-  const L = RL.filter(x => (!fs || x.status === fs) && (!fr || x.ruangan === fr) && (!fa || x.tanggal.slice(0, 10) >= fa) && (!fb || x.tanggal.slice(0, 10) <= fb) && (!q || (x.id + ' ' + x.nama + ' ' + x.ruangan + ' ' + x.jenis + ' ' + x.data_lama + ' ' + x.data_baru + ' ' + x.alasan + ' ' + x.catatan).toLowerCase().includes(q)));
+  const fa = $('#fa').value, fb = $('#fb').value, fs = $('#fs').value, q = $('#fq').value.toLowerCase();
+  const L = RL.filter(x => (!fs || x.status === fs) && (!fa || x.tanggal.slice(0, 10) >= fa) && (!fb || x.tanggal.slice(0, 10) <= fb) && (!q || (x.id + ' ' + x.jenis + ' ' + x.data_lama + ' ' + x.data_baru + ' ' + x.alasan + ' ' + x.catatan).toLowerCase().includes(q)));
   const shown = L.slice(0, LIMIT);
   $('#info').textContent = 'Menampilkan ' + shown.length + ' dari ' + L.length + ' hasil (total ' + RL.length + ' permintaan)';
   const rowsHtml = shown.map(x => {
     const idEsc = esc(x.id);
-    return '<tr><td>' + idEsc + '</td><td>' + esc(x.tanggal) + '</td><td>' + esc(x.nama) + '<br><small>' + esc(x.ruangan) + '</small></td><td><b>' + esc(x.jenis) + '</b><br>' + esc(x.data_baru) + '</td><td><span class="stt ' + esc(x.status) + '">' + esc(x.status) + '</span>' + (x.catatan ? '<br><small>' + esc(x.catatan) + '</small>' : '') + '</td><td style="white-space:nowrap"><button class="s" onclick="letter(\'' + idEsc + '\')">Surat</button> <button onclick="setSt(\'' + idEsc + '\')">Proses</button></td></tr>';
-  }).join('') || '<tr><td colspan="6">Tidak ada data</td></tr>';
+    return '<tr><td>' + idEsc + '</td><td>' + esc(x.tanggal) + '</td><td><b>' + esc(x.jenis) + '</b><br>' + esc(x.data_baru) + '</td><td><span class="stt ' + esc(x.status) + '">' + esc(x.status) + '</span>' + (x.catatan ? '<br><small>' + esc(x.catatan) + '</small>' : '') + '</td><td style="white-space:nowrap"><button class="s" onclick="letter(\'' + idEsc + '\')">Surat</button></td></tr>';
+  }).join('') || '<tr><td colspan="5">Tidak ada data</td></tr>';
   const moreHtml = L.length > LIMIT ? '<div style="text-align:center;margin-top:12px"><button class="o" onclick="LIMIT+=50;rl()">Tampilkan lebih banyak (' + (L.length - LIMIT) + ' lagi)</button></div>' : '';
-  $('#rt').innerHTML = '<table><tr><th>No</th><th>Tanggal</th><th>Pemohon</th><th>Jenis / Perubahan</th><th>Status</th><th></th></tr>' + rowsHtml + '</table>' + moreHtml;
+  $('#rt').innerHTML = '<table><tr><th>No</th><th>Tanggal</th><th>Jenis / Perubahan</th><th>Status</th><th></th></tr>' + rowsHtml + '</table>' + moreHtml;
 }
 
-function setSt(id) {
-  const item = RL.find(x => x.id === id);
-  if (!item) return;
-  EDIT_ID = id;
-  $('#stId').textContent = 'No: ' + id + ' \u00b7 ' + item.nama;
-  $('#stVal').value = item.status || 'Selesai';
-  $('#stCat').value = item.catatan || '';
-  stOv.style.display = 'block';
-}
-async function saveSt() {
-  const btn = $('#stSaveBtn');
-  setBtn(btn, true, 'Menyimpan...');
-  const r = await call('reqStatus', { id: EDIT_ID, status: $('#stVal').value, catatan: $('#stCat').value });
-  setBtn(btn, false, 'Simpan');
-  if (!r.ok) return alert(r.err);
-  const item = RL.find(x => x.id === EDIT_ID);
-  if (item) {
-    item.status = r.data.status;
-    item.catatan = r.data.catatan;
-    item.admin_u = r.data.admin_u;
-    item.admin_nama = r.data.admin_nama;
-    item.tgl_selesai = r.data.tgl_selesai;
-    item.kode_admin = r.data.kode_admin;
-  }
-  stOv.style.display = 'none';
-  renderDashboard();
-}
-
-async function users(force) {
-  if (!UL || force) {
-    $('#c').innerHTML = '<div class="card">Memuat user...</div>';
-    const r = await call('userList', { fresh: Boolean(force) });
-    if (!r.ok) { $('#c').innerHTML = '<div class="card" style="color:#c0392b">' + esc(r.err) + '</div>'; return; }
-    UL = r.data || [];
-  }
-  renderUsers();
-}
-function renderUsers() {
-  const rowsHtml = UL.map((u, i) => '<tr><td>' + esc(u.username) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.ruangan) + '</td><td>' + esc(u.role) + '</td><td>' + esc(u.aktif) + '</td><td style="white-space:nowrap"><button onclick="uf(' + i + ')">Edit</button> <button class="d" onclick="ud(\'' + esc(u.username) + '\')">Hapus</button></td></tr>').join('');
+function form() {
   $('#c').innerHTML = [
-    '<div class="card"><h3>Daftar User</h3><table><tr><th>Username</th><th>Nama</th><th>Ruangan</th><th>Role</th><th>Aktif</th><th></th></tr>' + rowsHtml + '</table></div>',
-    '<div class="card" style="max-width:520px"><h3>Tambah / Edit User</h3>',
-    '<label>Username</label><input id="uu"><label>Password (kosongkan jika tidak diubah)</label><input id="up" type="password">',
-    '<label>Nama</label><input id="un"><label>Ruangan</label><input id="ur">',
-    '<label>Role</label><select id="ro"><option>user</option><option>admin</option></select>',
-    '<label>Aktif</label><select id="ak"><option>Y</option><option>N</option></select><br>',
-    '<button id="btnUs" onclick="us()">Simpan</button> <span id="usrMsg" style="color:#c0392b"></span></div>'
+    '<div class="card" style="max-width:720px">',
+    '<div class="fg"><div><label>Nama Pemohon</label><input value="' + esc(ME.nama) + '" disabled></div><div><label>Ruangan</label><input value="' + esc(ME.ruangan) + '" disabled></div></div>',
+    '<label>Jenis Data</label><select id="j"><option>Data Pasien (identitas)</option><option>Data Kunjungan / Registrasi</option><option>Data Tindakan / Layanan</option><option>Data Billing / Tarif</option><option>Data Resep / Obat</option><option>Lainnya</option></select>',
+    '<label>Data Semula / No. RM / Nomor Terkait</label><textarea id="l" rows="2"></textarea>',
+    '<label>Perubahan Data yang Diminta *</label><textarea id="n" rows="3"></textarea>',
+    '<label>Keterangan / Alasan Perubahan *</label><textarea id="a" rows="3"></textarea>',
+    '<label style="font-weight:normal"><input type="checkbox" id="ck" style="width:auto"> Saya menyatakan permintaan ini dibuat sendiri oleh saya dan data di atas benar (pengganti TTE).</label><br>',
+    '<button id="btnSub" onclick="submitReq()">Kirim &amp; Tampilkan Surat</button> <span id="frmMsg" style="color:#c0392b"></span></div>'
   ].join('');
 }
-function uf(i) {
-  const u = UL[i];
-  $('#uu').value = u.username; $('#un').value = u.nama; $('#ur').value = u.ruangan;
-  $('#ro').value = u.role; $('#ak').value = u.aktif; $('#up').value = '';
-}
-async function us() {
-  const btn = $('#btnUs');
-  setBtn(btn, true, 'Menyimpan...');
-  $('#usrMsg').textContent = '';
-  const r = await call('userSave', { username: $('#uu').value.trim(), password: $('#up').value, nama: $('#un').value, ruangan: $('#ur').value, role: $('#ro').value, aktif: $('#ak').value });
-  setBtn(btn, false, 'Simpan');
-  if (!r.ok) return $('#usrMsg').textContent = r.err;
-  UL = r.data;
-  renderUsers();
-}
-async function ud(u) {
-  if (!confirm('Hapus ' + u + '?')) return;
-  const r = await call('userDel', { username: u });
-  if (r.ok) { UL = r.data; renderUsers(); } else alert(r.err);
+async function submitReq() {
+  if (!$('#ck').checked) return $('#frmMsg').textContent = 'Centang pernyataan validasi dahulu';
+  const btn = $('#btnSub');
+  setBtn(btn, true, 'Mengirim...');
+  $('#frmMsg').textContent = '';
+  const r = await call('reqAdd', { jenis: $('#j').value, data_lama: $('#l').value, data_baru: $('#n').value, alasan: $('#a').value });
+  setBtn(btn, false, 'Kirim & Tampilkan Surat');
+  if (!r.ok) return $('#frmMsg').textContent = r.err;
+  if (RL_LOADED) RL.unshift(r.data);
+  form();
+  letter(r.data);
 }
 
 function pw() {
@@ -352,16 +297,14 @@ async function pws() {
 
 async function letter(idOrObj) {
   let r = typeof idOrObj === 'object' ? idOrObj : RL.find(x => x.id === idOrObj);
-  let baseUrl = BASE;
   if (!r) {
     const g = await call('reqGet', { id: idOrObj });
     if (!g.ok) return alert(g.err);
     r = g.data.r;
-    baseUrl = g.data.base || BASE;
   }
   const L = LOGOS, isDone = r.status === 'Selesai', kodeAdm = r.kode_admin || r.kode;
-  const vuPemohon = baseUrl + '?page=verify&id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(r.kode);
-  const vuAdmin = baseUrl + '?page=verify&role=admin&id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(kodeAdm);
+  const vuPemohon = BASE_PAGE + 'verify.html?id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(r.kode);
+  const vuAdmin = BASE_PAGE + 'verify.html?role=admin&id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(kodeAdm);
   const qrUrl = u => 'https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=' + encodeURIComponent(u);
   const admSign = isDone
     ? 'Diselesaikan oleh,<br>Admin SIMRS<br><img src="' + qrUrl(vuAdmin) + '" width="80" height="80" style="margin:6px 0"><br><u>' + esc(r.admin_nama || 'Admin SIMRS') + '</u>'
