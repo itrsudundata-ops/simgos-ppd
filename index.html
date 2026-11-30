@@ -42,7 +42,7 @@ button.s{background:var(--g)}button.o{background:#7a8a87}button.v{background:#02
 
 <div id="shell"><aside><div class="br"><img id="lg2" style="display:none"><div><b>Permintaan Perubahan Data</b><small>SIMGOS &middot; RSUD Undata</small></div></div><div class="mn">MENU UTAMA</div><div id="menu"></div>
 <div class="me"><span class="av" id="av"></span><b id="nm"></b><br><small id="rl2" style="margin-left:42px;opacity:.8"></small><button onclick="nav('pw')">Profil / Password</button><button onclick="out()">Keluar / Logout</button></div></aside>
-<main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button> <button onclick="nav('frm')">+ Permintaan Baru</button></div></div><div id="c"></div></main></div>
+<main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><span id="staffTopBtn"></span> <button class="o" onclick="reloadView()">&#10227; Muat Ulang</button> <button onclick="nav('frm')">+ Permintaan Baru</button></div></div><div id="c"></div></main></div>
 
 <!-- Modal Surat Resmi -->
 <div id="ov"><div class="bar2"><button onclick="window.print()">&#128424; Cetak / Simpan PDF</button> <button class="o" onclick="document.getElementById('ov').style.display='none'">Tutup</button></div><div id="sr"></div></div>
@@ -71,6 +71,11 @@ const API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) || '';
 const BASE_PAGE = location.origin + location.pathname.replace(/[^/]*$/, '');
 let T = store.get('t_user'), ME = null, RL = [], RL_LOADED = false, JENIS_LIST = [], RUANG_LIST = [];
 let V = 'frm', LOGOS = ['', ''], LIMIT = 50, QT = null;
+const isStaff = r => {
+  const s = String(r || '').toLowerCase().trim();
+  return s === 'admin' || s === 'petugas' || s === 'petugas_it' || s === 'petugas it';
+};
+
 const ov = $('#ov'), dtlOv = $('#dtlOv');
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -159,6 +164,11 @@ async function doLogin() {
   if (!x || !x.ok) return showLoginErr((x && x.err) || 'Login gagal');
   T = x.token;
   store.set('t_user', T);
+  if (isStaff(x.user.role)) {
+    store.set('t_admin', T);
+    location.href = 'admin.html';
+    return;
+  }
   RL = []; RL_LOADED = false;
   if (Array.isArray(x.jenis)) JENIS_LIST = x.jenis;
   if (Array.isArray(x.ruangan)) RUANG_LIST = x.ruangan;
@@ -187,11 +197,20 @@ function enterApp(user) {
     $('#av').textContent = (ME.nama || ME.u || '?').trim().charAt(0).toUpperCase();
     $('#nm').textContent = ME.nama || ME.u;
     $('#rl2').textContent = (ME.ruangan || '-') + ' \u00b7 ' + ME.role;
+    if (isStaff(ME.role)) {
+      store.set('t_admin', T);
+      $('#staffTopBtn').innerHTML = '<button style="background:#2563eb;color:#fff" onclick="location.href=\'admin.html\'">&#9881; Panel Petugas IT &rarr;</button>';
+    } else {
+      $('#staffTopBtn').innerHTML = '';
+    }
     const M = [
       ['frm', '&#128221; Buat Permintaan'],
       ['req', '&#128344; Riwayat Saya'],
       ['pw', '&#128273; Ganti Password']
     ];
+    if (isStaff(ME.role)) {
+      M.unshift(['to_admin', '&#9881; Panel Petugas IT &rarr;']);
+    }
     $('#menu').innerHTML = M.map(m => '<a data-v="' + m[0] + '" onclick="nav(\'' + m[0] + '\')">' + m[1] + '</a>').join('');
     nav('frm', false);
   } catch (e) {
@@ -200,6 +219,10 @@ function enterApp(user) {
 }
 
 function nav(v, forceReload) {
+  if (v === 'to_admin') {
+    location.href = 'admin.html';
+    return;
+  }
   V = v;
   document.querySelectorAll('#menu a').forEach(a => { a.className = a.dataset.v === v ? 'on' : ''; });
   const t = {

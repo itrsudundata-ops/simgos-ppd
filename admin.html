@@ -53,7 +53,7 @@ button.s{background:var(--g)}button.d{background:var(--r)}button.o{background:#7
 
 <div id="shell"><aside><div class="br"><img id="lg2" style="display:none"><div><b>Panel SIMRS &amp; IT</b><small>SIMGOS &middot; RSUD Undata</small></div></div><div class="mn">MENU UTAMA</div><div id="menu"></div>
 <div class="me"><span class="av" id="av"></span><b id="nm"></b><br><small id="rl2" style="margin-left:42px;opacity:.8"></small><button onclick="nav('pw')">Profil / Password</button><button onclick="out()">Keluar / Logout</button></div></aside>
-<main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button></div></div><div id="c"></div></main></div>
+<main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div style="display:flex;gap:6px"><button class="o" onclick="location.href='index.html'">&#127760; Portal Pemohon</button><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button></div></div><div id="c"></div></main></div>
 
 <!-- Modal Surat Resmi -->
 <div id="ov"><div class="bar2"><button onclick="window.print()">&#128424; Cetak / Simpan PDF</button> <button class="o" onclick="document.getElementById('ov').style.display='none'">Tutup</button></div><div id="sr"></div></div>
@@ -204,6 +204,7 @@ async function doLogin() {
   if (!x || !x.ok) return showLoginErr((x && x.err) || 'Login gagal');
   T = x.token;
   store.set('t_admin', T);
+  store.set('t_user', T);
   const hasReqs = Array.isArray(x.reqs);
   RL = hasReqs ? x.reqs : [];
   RL_LOADED = hasReqs;
