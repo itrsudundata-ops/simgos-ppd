@@ -301,15 +301,15 @@ function viewDetail(id) {
   const kodeAdm = item.kode_admin || item.kode;
   const vuAdmin = BASE_PAGE + 'verify.html?role=admin&id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(kodeAdm);
 
-  let adminSection = '<div style="color:#777;font-style:italic">Permintaan belum diselesaikan oleh petugas SIMRS.</div>';
+  let adminSection = '<div style="color:#777;font-style:italic">Permintaan belum diselesaikan oleh Petugas IT / SIMRS.</div>';
   if (item.status === 'Selesai') {
     adminSection = [
       '<div style="display:flex;gap:12px;align-items:center">',
       '<img src="' + qrUrl(vuAdmin) + '" width="64" height="64" style="border:1px solid #ccc;border-radius:6px;padding:2px">',
       '<div>',
-      '<b>Diselesaikan oleh:</b> ' + esc(item.admin_nama || 'Petugas SIMRS') + '<br>',
+      '<b>Diselesaikan oleh:</b> ' + esc(item.admin_nama || 'Petugas IT SIMRS') + '<br>',
       '<b>Waktu Selesai:</b> ' + esc(item.tgl_selesai || '-') + '<br>',
-      '<b>Kode Validasi Admin:</b> <span style="font-family:monospace;background:#eee;padding:1px 5px;border-radius:4px">' + esc(kodeAdm) + '</span>',
+      '<b>Kode Validasi Petugas:</b> <span style="font-family:monospace;background:#eee;padding:1px 5px;border-radius:4px">' + esc(kodeAdm) + '</span>',
       '</div></div>'
     ].join('');
   }
@@ -413,11 +413,12 @@ async function letter(idOrObj) {
   const vuPemohon = BASE_PAGE + 'verify.html?id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(r.kode);
   const vuAdmin = BASE_PAGE + 'verify.html?role=admin&id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(kodeAdm);
   const qrUrl = u => 'https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=' + encodeURIComponent(u);
+  const namaPetugas = r.admin_nama || 'Petugas IT SIMRS';
   const admSign = isDone
-    ? 'Diselesaikan oleh,<br>Admin SIMRS<br><img src="' + qrUrl(vuAdmin) + '" width="80" height="80" style="margin:6px 0"><br><u>' + esc(r.admin_nama || 'Admin SIMRS') + '</u>'
-    : 'Mengetahui,<br>Admin SIMRS<br><br><br><br>(................................)';
+    ? 'Diselesaikan oleh,<br>Petugas SIMRS / IT<br><img src="' + qrUrl(vuAdmin) + '" width="80" height="80" style="margin:6px 0"><br><u>' + esc(namaPetugas) + '</u>'
+    : 'Mengetahui,<br>Petugas SIMRS / IT<br><br><br><br>(................................)';
   const admInfo = isDone
-    ? '<br>&bull; <b>Barcode Admin SIMRS:</b> Permintaan telah diselesaikan oleh <b>' + esc(r.admin_nama || 'Admin SIMRS') + '</b>' + (r.admin_u ? ' (' + esc(r.admin_u) + ')' : '') + (r.tgl_selesai ? ' pada ' + pd(r.tgl_selesai) + ', pukul ' + esc(String(r.tgl_selesai).slice(11, 16)) + ' WITA' : '') + '. Kode validasi admin: <b>' + esc(kodeAdm) + '</b>.'
+    ? '<br>&bull; <b>Barcode Petugas SIMRS / IT:</b> Permintaan telah diselesaikan dan divalidasi oleh <b>' + esc(namaPetugas) + '</b>' + (r.admin_u ? ' (' + esc(r.admin_u) + ')' : '') + (r.tgl_selesai ? ' pada ' + pd(r.tgl_selesai) + ', pukul ' + esc(String(r.tgl_selesai).slice(11, 16)) + ' WITA' : '') + '. Kode validasi petugas: <b>' + esc(kodeAdm) + '</b>.'
     : '';
 
   $('#sr').innerHTML = [

@@ -27,6 +27,15 @@ function sh(n) {
   return s;
 }
 
+function isStaff(role) {
+  const r = String(role || '').toLowerCase().trim();
+  return r === 'admin' || r === 'petugas' || r === 'petugas_it' || r === 'petugas it';
+}
+function isAdmin(role) {
+  const r = String(role || '').toLowerCase().trim();
+  return r === 'admin';
+}
+
 function cGet(k) {
   try { return CacheService.getScriptCache().get(k); } catch (e) { return null; }
 }
@@ -67,7 +76,7 @@ const DEF_JENIS = [
   ['JD-007', 'Lainnya', 'Perubahan data lainnya yang belum tercakup', 'Y']
 ];
 
-function setup() { // jalankan sekali dari editor
+function setup() {
   [['Users', UH], ['Requests', RH], ['MasterRuangan', MRH], ['MasterJenisData', MJH]].forEach(([n, h]) => {
     const s = ss().getSheetByName(n) || ss().insertSheet(n);
     if (s.getLastColumn() < h.length) {
@@ -82,6 +91,7 @@ function setup() { // jalankan sekali dari editor
 
   if (!rows('Users').length) {
     sh('Users').appendRow(['admin', hash('admin123'), 'Administrator SIMRS', 'SIMRS / IT', 'admin', 'Y']);
+    sh('Users').appendRow(['petugas_it', hash('it123456'), 'Petugas IT SIMRS', 'SIMRS / IT', 'Petugas IT', 'Y']);
     cDel(CACHE_USERS);
   }
   if (!safeRows('MasterRuangan').length) {
@@ -129,11 +139,11 @@ function safeRows(n, cacheKey, ttl) {
   }
 }
 
-function getReqsFor(s, adm) {
+function getReqsFor(s, staff) {
   const list = rows('Requests', CACHE_REQS, 120);
   const res = [];
   for (let i = list.length - 1; i >= 0; i--) {
-    if (adm || list[i].username === s.u) res.push(list[i]);
+    if (staff || list[i].username === s.u) res.push(list[i]);
   }
   return res;
 }
@@ -181,15 +191,15 @@ function jsonOut(obj) {
 
 function verifyDoc(id, k, role) {
   const r = rows('Requests', CACHE_REQS, 120).find(x => x.id === id);
-  const isAdminQR = role === 'admin';
-  const ok = Boolean(r && (isAdminQR
+  const isStaffQR = role === 'admin' || role === 'petugas';
+  const ok = Boolean(r && (isStaffQR
     ? r.status === 'Selesai' && ((r.kode_admin && r.kode_admin === k) || (!r.kode_admin && r.kode === k))
     : r.kode === k));
-  if (!ok) return { ok: true, valid: false, role: isAdminQR ? 'admin' : 'user' };
+  if (!ok) return { ok: true, valid: false, role: isStaffQR ? 'petugas' : 'user' };
   return {
     ok: true,
     valid: true,
-    role: isAdminQR ? 'admin' : 'user',
+    role: isStaffQR ? 'petugas' : 'user',
     data: {
       id: r.id,
       nama: r.nama,
@@ -206,18 +216,18 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.page === 'verify') {
     const v = verifyDoc(p.id, p.k, p.role);
-    const isAdminQR = v.role === 'admin';
+    const isStaffQR = v.role === 'petugas' || v.role === 'admin';
     let info = '<p>Data tidak ditemukan atau kode tidak cocok.</p>';
     if (v.valid) {
       const d = v.data;
       info = '<p>No: <b>' + escHtml(d.id) + '</b><br>Pemohon: <b>' + escHtml(d.nama) + '</b> (' + escHtml(d.ruangan) + ')' +
         '<br>Diajukan: ' + escHtml(d.tanggal) + '<br>Status: <b>' + escHtml(d.status) + '</b>' +
         (d.status === 'Selesai' && d.admin_nama ? '<br>Diselesaikan oleh: <b>' + escHtml(d.admin_nama) + '</b>' + (d.tgl_selesai ? ' (' + escHtml(d.tgl_selesai) + ')' : '') : '') +
-        '</p><p>' + (isAdminQR ? 'Diselesaikan dan divalidasi oleh Admin SIMRS melalui akun terautentikasi.' : 'Dibuat langsung oleh pemohon melalui akun terautentikasi.') + '</p>';
+        '</p><p>' + (isStaffQR ? 'Diselesaikan dan divalidasi oleh Petugas IT / Admin SIMRS melalui akun terautentikasi.' : 'Dibuat langsung oleh pemohon melalui akun terautentikasi.') + '</p>';
     }
     return HtmlService.createHtmlOutput(
       '<body style="font-family:Arial;padding:24px;max-width:520px;margin:auto"><h2 style="color:' + (v.valid ? '#2e8b57' : '#c0392b') + '">' +
-      (v.valid ? (isAdminQR ? 'Validasi Admin SIMRS VALID' : 'Dokumen VALID') : 'Dokumen TIDAK VALID') + '</h2>' + info + '</body>'
+      (v.valid ? (isStaffQR ? 'Validasi Petugas IT / SIMRS VALID' : 'Dokumen VALID') : 'Dokumen TIDAK VALID') + '</h2>' + info + '</body>'
     ).setTitle('Verifikasi');
   }
   return jsonOut({ ok: true, service: 'SIMGOS PPD API' });
@@ -245,13 +255,17 @@ function login(u, pw, mode) {
       r => r.username.trim() === uname && r.aktif.trim().toUpperCase() === 'Y' && r.password === passHash
     );
     if (!x) return { ok: false, err: 'Username atau password salah / akun nonaktif' };
-    if (mode === 'admin' && x.role !== 'admin') return { ok: false, err: 'Akun ini bukan admin' };
+    
+    const staff = isStaff(x.role);
+    if (mode === 'admin' && !staff) {
+      return { ok: false, err: 'Akun ini tidak memiliki hak akses sebagai Petugas IT / Admin SIMRS' };
+    }
 
     const t = Utilities.getUuid();
     const s = { u: x.username, role: x.role, nama: x.nama, ruangan: x.ruangan };
     cPut(t, s, 21600);
 
-    const reqs = mode === 'admin' ? getReqsFor(s, true) : null;
+    const reqs = staff ? getReqsFor(s, true) : null;
     return {
       ok: true,
       token: t,
@@ -270,12 +284,21 @@ function api(t, a, p) {
     if (!t) return { ok: false, err: 'Sesi habis, silakan login ulang', expired: true };
     const raw = cGet(t);
     if (!raw) return { ok: false, err: 'Sesi habis, silakan login ulang', expired: true };
-    const s = JSON.parse(raw), adm = s.role === 'admin';
-    if ((a.indexOf('user') === 0 || a.indexOf('ruangSave') === 0 || a.indexOf('ruangDel') === 0 || a.indexOf('jenisSave') === 0 || a.indexOf('jenisDel') === 0 || a === 'reqStatus') && !adm) {
-      throw new Error('Hanya admin yang memiliki hak akses ini');
+    const s = JSON.parse(raw);
+    const staff = isStaff(s.role);
+    const adm = isAdmin(s.role);
+
+    // Cek otorisasi
+    if (a === 'reqStatus') {
+      if (!staff) throw new Error('Hanya Petugas IT atau Admin yang dapat memproses permintaan');
+    } else if (a.indexOf('user') === 0) {
+      if (!staff) throw new Error('Hanya Petugas IT atau Admin yang dapat mengakses manajemen user');
+    } else if (a.indexOf('ruangSave') === 0 || a.indexOf('ruangDel') === 0 || a.indexOf('jenisSave') === 0 || a.indexOf('jenisDel') === 0) {
+      if (!staff) throw new Error('Hanya Petugas IT atau Admin yang dapat mengelola master data');
     }
+
     if (!ACT[a]) throw new Error('Aksi tidak dikenali: ' + a);
-    return { ok: true, data: ACT[a](s, p || {}, adm) };
+    return { ok: true, data: ACT[a](s, p || {}, staff, adm) };
   } catch (e) {
     return { ok: false, err: e.message };
   }
@@ -283,19 +306,19 @@ function api(t, a, p) {
 
 const ACT = {
   me: s => s,
-  boot: (s, p, adm) => {
+  boot: (s, p, staff, adm) => {
     const isAdminPage = p && p.mode === 'admin';
-    if (isAdminPage && !adm) throw new Error('Akun ini bukan admin');
+    if (isAdminPage && !staff) throw new Error('Akun ini tidak memiliki akses ke panel Petugas IT/Admin');
     return {
       user: s,
-      reqs: isAdminPage ? getReqsFor(s, true) : null,
+      reqs: staff ? getReqsFor(s, true) : null,
       ruangan: getActiveRuang(),
       jenis: getActiveJenis()
     };
   },
-  reqList: (s, p, adm) => {
+  reqList: (s, p, staff) => {
     if (p && p.fresh) cDel(CACHE_REQS);
-    return getReqsFor(s, adm);
+    return getReqsFor(s, staff);
   },
   reqAdd: (s, p) => {
     if (!p.jenis || !p.data_baru || !p.alasan) throw new Error('Lengkapi semua isian wajib');
@@ -332,9 +355,10 @@ const ACT = {
     const cat = p.catatan || '';
     const done = p.status === 'Selesai';
     const tglSelesai = done ? Utilities.formatDate(new Date(), CFG.TZ, 'yyyy-MM-dd HH:mm:ss') : '';
+    // Nama dan username yang memproses adalah petugas IT / admin yang sedang login
     const admU = done ? s.u : '';
     const admNama = done ? s.nama : '';
-    const kdAdm = done ? kode(r.id + '|ADMIN', s.u, tglSelesai) : '';
+    const kdAdm = done ? kode(r.id + '|STAFF', s.u, tglSelesai) : '';
     sheet.getRange(r._r, 10, 1, 7).setValues([[p.status, r.kode, cat, admU, admNama, tglSelesai, kdAdm]]);
     cDel(CACHE_REQS);
     return {
@@ -342,9 +366,9 @@ const ACT = {
       admin_u: admU, admin_nama: admNama, tgl_selesai: tglSelesai, kode_admin: kdAdm
     };
   },
-  reqGet: (s, p, adm) => {
+  reqGet: (s, p, staff) => {
     const r = rows('Requests', CACHE_REQS, 120).find(x => x.id === p.id);
-    if (!r || (!adm && r.username !== s.u)) throw new Error('Tidak ditemukan');
+    if (!r || (!staff && r.username !== s.u)) throw new Error('Tidak ditemukan');
     return { r: r };
   },
   pwd: (s, p) => {
@@ -381,7 +405,6 @@ const ACT = {
     }
     return sanitizeUsers(rows('Users', CACHE_USERS, 300));
   },
-  // Master Ruangan
   ruangList: (s, p) => {
     if (p && p.fresh) cDel(CACHE_RUANG);
     return getActiveRuang();
@@ -418,7 +441,6 @@ const ACT = {
     }
     return getActiveRuang();
   },
-  // Master Jenis Data
   jenisList: (s, p) => {
     if (p && p.fresh) cDel(CACHE_JENIS);
     return getActiveJenis();

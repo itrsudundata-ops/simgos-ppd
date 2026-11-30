@@ -31,15 +31,15 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
       out.innerHTML = '<h2 style="color:#c0392b">&#10006; Dokumen TIDAK VALID</h2><p>Data tidak ditemukan atau kode tidak cocok.</p>';
       return;
     }
-    const d = v.data, isAdm = v.role === 'admin';
+    const d = v.data, isStaff = v.role === 'admin' || v.role === 'petugas';
     out.innerHTML = [
-      '<h2 style="color:#2e8b57">&#10004; ' + (isAdm ? 'Validasi Admin SIMRS VALID' : 'Dokumen VALID') + '</h2>',
+      '<h2 style="color:#2e8b57">&#10004; ' + (isStaff ? 'Validasi Petugas IT / SIMRS VALID' : 'Dokumen VALID') + '</h2>',
       '<p>No: <b>' + esc(d.id) + '</b><br>',
       'Pemohon: <b>' + esc(d.nama) + '</b> (' + esc(d.ruangan) + ')<br>',
       'Diajukan: ' + esc(d.tanggal) + '<br>',
       'Status: <b>' + esc(d.status) + '</b>',
       d.status === 'Selesai' && d.admin_nama ? '<br>Diselesaikan oleh: <b>' + esc(d.admin_nama) + '</b>' + (d.tgl_selesai ? ' (' + esc(d.tgl_selesai) + ')' : '') : '',
-      '</p><p>' + (isAdm ? 'Diselesaikan dan divalidasi oleh Admin SIMRS melalui akun terautentikasi.' : 'Dibuat langsung oleh pemohon melalui akun terautentikasi.') + '</p>',
+      '</p><p>' + (isStaff ? 'Diselesaikan dan divalidasi oleh Petugas IT / Admin SIMRS melalui akun terautentikasi.' : 'Dibuat langsung oleh pemohon melalui akun terautentikasi.') + '</p>',
       '<small>UPT. RSUD Undata &middot; Instalasi SIMRS</small>'
     ].join('');
   } catch (e) {

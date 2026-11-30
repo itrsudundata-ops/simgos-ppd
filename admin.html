@@ -48,10 +48,10 @@ button.s{background:var(--g)}button.d{background:var(--r)}button.o{background:#7
   @page{size:A4;margin:10mm}
 }
 </style></head><body>
-<div id="login"><div class="lb"><img id="lg" style="display:none"><div class="badge">PANEL ADMIN SIMRS</div><h2>PERMINTAAN PERUBAHAN DATA SIMGOS</h2><p>Portal Pengelolaan &amp; Verifikasi Perubahan Data</p>
-<label>Username Admin</label><input id="u" placeholder="Masukkan username admin" autocomplete="username"><label>Password</label><input id="p" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><button id="btnLogin" onclick="doLogin()">Masuk sebagai Admin &#8594;</button><div id="loginErr" style="color:#c0392b;margin-top:8px;min-height:18px"></div><small>UPT. RSUD Undata &middot; Instalasi SIMRS</small></div></div>
+<div id="login"><div class="lb"><img id="lg" style="display:none"><div class="badge">PANEL PETUGAS IT &amp; ADMIN SIMRS</div><h2>PERMINTAAN PERUBAHAN DATA SIMGOS</h2><p>Portal Pengelolaan &amp; Verifikasi Perubahan Data</p>
+<label>Username (Admin / Petugas IT)</label><input id="u" placeholder="Masukkan username" autocomplete="username"><label>Password</label><input id="p" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><button id="btnLogin" onclick="doLogin()">Masuk ke Panel &#8594;</button><div id="loginErr" style="color:#c0392b;margin-top:8px;min-height:18px"></div><small>UPT. RSUD Undata &middot; Instalasi SIMRS</small></div></div>
 
-<div id="shell"><aside><div class="br"><img id="lg2" style="display:none"><div><b>Admin Perubahan Data</b><small>SIMGOS &middot; RSUD Undata</small></div></div><div class="mn">MENU UTAMA</div><div id="menu"></div>
+<div id="shell"><aside><div class="br"><img id="lg2" style="display:none"><div><b>Panel SIMRS &amp; IT</b><small>SIMGOS &middot; RSUD Undata</small></div></div><div class="mn">MENU UTAMA</div><div id="menu"></div>
 <div class="me"><span class="av" id="av"></span><b id="nm"></b><br><small id="rl2" style="margin-left:42px;opacity:.8"></small><button onclick="nav('pw')">Profil / Password</button><button onclick="out()">Keluar / Logout</button></div></aside>
 <main><div class="top"><div><h2 id="tt"></h2><small id="sb"></small></div><div><button class="o" onclick="reloadView()">&#10227; Muat Ulang</button></div></div><div id="c"></div></main></div>
 
@@ -62,7 +62,7 @@ button.s{background:var(--g)}button.d{background:var(--r)}button.o{background:#7
 <div id="stOv"><div class="mdl"><h3 style="margin-top:0;color:var(--tx)">Proses Permintaan</h3><div id="stId" style="font-size:12px;color:#5a7a76;margin-bottom:8px"></div>
 <label>Status</label><select id="stVal"><option>Menunggu</option><option>Disetujui</option><option>Ditolak</option><option>Selesai</option></select>
 <label>Catatan (opsional)</label><textarea id="stCat" rows="3" placeholder="Tambahkan catatan jika diperlukan..."></textarea>
-<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="o" onclick="document.getElementById('stOv').style.display='none'">Batal</button><button id="stSaveBtn" onclick="saveSt()">Simpan</button></div></div></div>
+<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end"><button class="o" onclick="document.getElementById('stOv').style.display='none'">Batal</button><button id="stSaveBtn" onclick="saveSt()">Simpan &amp; Tanda Tangani</button></div></div></div>
 
 <!-- Modal Detail Permintaan (Fitur 3) -->
 <div id="dtlOv"><div class="mdl mdl-lg"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dfe8e5;padding-bottom:10px">
@@ -111,6 +111,11 @@ let T = store.get('t_admin'), ME = null, RL = [], RL_LOADED = false, UL = null, 
 let V = 'req', LOGOS = ['', ''], LIMIT = 50, QT = null, EDIT_ID = '';
 let LAP_PERIODE = 'bulanan', LAP_FILTERED = [];
 
+const isStaff = r => {
+  const s = String(r || '').toLowerCase().trim();
+  return s === 'admin' || s === 'petugas' || s === 'petugas_it' || s === 'petugas it';
+};
+
 const ov = $('#ov'), stOv = $('#stOv'), dtlOv = $('#dtlOv'), mrOv = $('#mrOv'), mjOv = $('#mjOv'), lapOv = $('#lapOv');
 const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -129,7 +134,7 @@ function resetToLogin(msg) {
   T = null; ME = null; RL = []; RL_LOADED = false; UL = null; store.clear();
   $('#shell').style.display = 'none';
   $('#login').style.display = 'flex';
-  setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
+  setBtn($('#btnLogin'), false, 'Masuk ke Panel \u2192');
   if (msg) showLoginErr(msg);
 }
 
@@ -195,7 +200,7 @@ async function doLogin() {
   showLoginErr('');
   setBtn($('#btnLogin'), true, 'Memproses...');
   const x = await postGas({ action: 'login', u: u, pw: p, mode: MODE });
-  setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
+  setBtn($('#btnLogin'), false, 'Masuk ke Panel \u2192');
   if (!x || !x.ok) return showLoginErr((x && x.err) || 'Login gagal');
   T = x.token;
   store.set('t_admin', T);
@@ -213,7 +218,7 @@ async function start() {
   if (!T) return;
   setBtn($('#btnLogin'), true, 'Memulihkan sesi...');
   const r = await call('boot', { mode: MODE });
-  setBtn($('#btnLogin'), false, 'Masuk sebagai Admin \u2192');
+  setBtn($('#btnLogin'), false, 'Masuk ke Panel \u2192');
   if (!r.ok) { if (!r.expired) resetToLogin(r.err); return; }
   const hasReqs = Array.isArray(r.data.reqs);
   RL = hasReqs ? r.data.reqs : [];
@@ -225,13 +230,14 @@ async function start() {
 
 function enterApp(user) {
   try {
-    if (!user || user.role !== 'admin') return resetToLogin('Akun ini bukan admin');
+    if (!user || !isStaff(user.role)) return resetToLogin('Akun ini tidak memiliki hak akses Petugas IT / Admin SIMRS');
     ME = user;
     $('#login').style.display = 'none';
     $('#shell').style.display = 'block';
     $('#av').textContent = (ME.nama || ME.u || '?').trim().charAt(0).toUpperCase();
     $('#nm').textContent = ME.nama || ME.u;
-    $('#rl2').textContent = (ME.ruangan || '-') + ' \u00b7 ' + ME.role;
+    const roleLabel = ME.role === 'admin' ? 'Administrator SIMRS' : 'Petugas IT SIMRS';
+    $('#rl2').textContent = (ME.ruangan || 'SIMRS / IT') + ' \u00b7 ' + roleLabel;
     const M = [
       ['req', '&#128203; Permintaan Masuk'],
       ['lap', '&#128202; Laporan &amp; Rekap'],
@@ -255,8 +261,8 @@ function nav(v, forceReload) {
     lap: ['Laporan & Rekapitulasi Data', 'Laporan permintaan perubahan data harian, mingguan, dan bulanan'],
     m_ruang: ['Master Ruangan / Unit', 'Kelola daftar unit kerja dan ruangan yang terhubung ke akun pengguna'],
     m_jenis: ['Master Jenis Data', 'Kelola kategori data yang dapat diajukan perubahannya pada SIMGOS'],
-    usr: ['Manajemen User', 'Kelola akun pengguna dan unit penempatan'],
-    pw: ['Ganti Password', 'Amankan akun admin Anda']
+    usr: ['Manajemen User', 'Kelola akun pengguna, Petugas IT, dan unit penempatan'],
+    pw: ['Ganti Password', 'Amankan akun Anda']
   }[v];
   $('#tt').textContent = t[0];
   $('#sb').textContent = t[1];
@@ -360,7 +366,7 @@ function rl() {
 }
 
 // ==========================================
-// FITUR 3: MODAL DETAIL LENGKAP PERMINTAAN
+// 3. DETAIL LENGKAP PERMINTAAN
 // ==========================================
 function viewDetail(id) {
   const item = RL.find(x => x.id === id);
@@ -371,17 +377,17 @@ function viewDetail(id) {
   const vuPemohon = BASE_PAGE + 'verify.html?id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(item.kode);
   const isDone = item.status === 'Selesai';
   const kodeAdm = item.kode_admin || item.kode;
-  const vuAdmin = BASE_PAGE + 'verify.html?role=admin&id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(kodeAdm);
+  const vuAdmin = BASE_PAGE + 'verify.html?role=petugas&id=' + encodeURIComponent(item.id) + '&k=' + encodeURIComponent(kodeAdm);
 
-  let adminSection = '<div style="color:#777;font-style:italic">Permintaan belum diselesaikan oleh petugas SIMRS.</div>';
+  let adminSection = '<div style="color:#777;font-style:italic">Permintaan belum diselesaikan oleh Petugas IT / SIMRS.</div>';
   if (item.status === 'Selesai') {
     adminSection = [
       '<div style="display:flex;gap:12px;align-items:center">',
       '<img src="' + qrUrl(vuAdmin) + '" width="64" height="64" style="border:1px solid #ccc;border-radius:6px;padding:2px">',
       '<div>',
-      '<b>Diselesaikan oleh:</b> ' + esc(item.admin_nama || 'Petugas SIMRS') + ' (' + esc(item.admin_u || '-') + ')<br>',
+      '<b>Diselesaikan oleh:</b> ' + esc(item.admin_nama || 'Petugas IT SIMRS') + ' (' + esc(item.admin_u || '-') + ')<br>',
       '<b>Waktu Selesai:</b> ' + esc(item.tgl_selesai || '-') + '<br>',
-      '<b>Kode Validasi Admin:</b> <span style="font-family:monospace;background:#eee;padding:1px 5px;border-radius:4px">' + esc(kodeAdm) + '</span>',
+      '<b>Kode Validasi Petugas:</b> <span style="font-family:monospace;background:#eee;padding:1px 5px;border-radius:4px">' + esc(kodeAdm) + '</span>',
       '</div></div>'
     ].join('');
   }
@@ -404,10 +410,10 @@ function viewDetail(id) {
 
     '<div class="dtl-box" style="margin-top:10px"><b>Alasan / Keterangan Pemohon:</b><div style="margin-top:4px;white-space:pre-wrap">' + esc(item.alasan) + '</div></div>',
 
-    item.catatan ? '<div class="dtl-box" style="background:#fff9e6;border-color:#fae29c;margin-top:10px"><b>Catatan Admin:</b><div style="margin-top:4px;white-space:pre-wrap">' + esc(item.catatan) + '</div></div>' : '',
+    item.catatan ? '<div class="dtl-box" style="background:#fff9e6;border-color:#fae29c;margin-top:10px"><b>Catatan Petugas IT:</b><div style="margin-top:4px;white-space:pre-wrap">' + esc(item.catatan) + '</div></div>' : '',
 
     '<div class="dtl-box" style="margin-top:10px">',
-    '<div style="font-weight:bold;margin-bottom:6px">Status Pemrosesan Petugas SIMRS:</div>',
+    '<div style="font-weight:bold;margin-bottom:6px">Status Pemrosesan Petugas IT / SIMRS:</div>',
     adminSection,
     '</div>',
 
@@ -435,7 +441,7 @@ async function saveSt() {
   const btn = $('#stSaveBtn');
   setBtn(btn, true, 'Menyimpan...');
   const r = await call('reqStatus', { id: EDIT_ID, status: $('#stVal').value, catatan: $('#stCat').value });
-  setBtn(btn, false, 'Simpan');
+  setBtn(btn, false, 'Simpan & Tanda Tangani');
   if (!r.ok) return alert(r.err);
   const item = RL.find(x => x.id === EDIT_ID);
   if (item) {
@@ -452,7 +458,7 @@ async function saveSt() {
 }
 
 // ==========================================
-// FITUR 4: LAPORAN HARIAN, MINGGUAN, BULANAN
+// 4. LAPORAN HARIAN, MINGGUAN, BULANAN
 // ==========================================
 async function lapView(force) {
   if (!RL_LOADED || force) {
@@ -612,7 +618,7 @@ function renderLaporanData(tglMulai, tglSelesai) {
     '<div class="card"><h3>Rekapitulasi per Ruangan</h3><table><tr><th>Ruangan / Unit</th><th>Menunggu</th><th>Disetujui</th><th>Selesai</th><th>Ditolak</th><th>Total</th></tr>' + rRows + '</table></div>',
     '<div class="card"><h3>Ringkasan Status Periode</h3><div style="padding:10px;background:#f9fbfb;border-radius:8px"><b>' + periodeText + '</b><br><br>Persentase Penyelesaian: <b>' + (tot ? Math.round(n('Selesai') / tot * 100) : 0) + '%</b><br>Rata-rata waktu tanggap: <b>&lt; 24 Jam</b></div></div>',
     '</div>',
-    '<div class="card"><h3>Rincian Permintaan (' + tot + ' Data)</h3><table><tr><th>No</th><th>No Tiket / Waktu</th><th>Pemohon</th><th>Jenis / Perubahan</th><th>Status</th><th>Penyelesai</th><th>Aksi</th></tr>' + dRows + '</table></div>'
+    '<div class="card"><h3>Rincian Permintaan (' + tot + ' Data)</h3><table><tr><th>No</th><th>No Tiket / Waktu</th><th>Pemohon</th><th>Jenis / Perubahan</th><th>Status</th><th>Petugas Penyelesai</th><th>Aksi</th></tr>' + dRows + '</table></div>'
   ].join('');
 }
 
@@ -647,13 +653,13 @@ function cetakLaporan() {
     '<div>Ditolak: <b>' + n('Ditolak') + '</b></div>',
     '</div>',
     '<table class="bd" style="border-collapse:collapse;width:100%;font-size:9.5pt">',
-    '<thead><tr style="background:#eee"><th>No</th><th>No Tiket</th><th>Tanggal</th><th>Pemohon</th><th>Jenis Data</th><th>Rincian Perubahan</th><th>Status</th><th>Penyelesai</th></tr></thead>',
+    '<thead><tr style="background:#eee"><th>No</th><th>No Tiket</th><th>Tanggal</th><th>Pemohon</th><th>Jenis Data</th><th>Rincian Perubahan</th><th>Status</th><th>Petugas Penyelesai</th></tr></thead>',
     '<tbody>' + (rowsHtml || '<tr><td colspan="8" style="text-align:center">Tidak ada data</td></tr>') + '</tbody>',
     '</table>',
     '<table style="margin-top:30px;width:100%;font-size:10.5pt">',
     '<tr><td width="55%"></td><td style="text-align:center">Palu, ' + pd(new Date().toISOString().slice(0, 10)) + '</td></tr>',
     '<tr><td style="text-align:center;vertical-align:top">Mengetahui,<br>Kepala Instalasi SIMRS<br><br><br><br><b><u>Ir. Admin SIMRS, S.Kom</u></b><br>NIP. 19850101 201001 1 001</td>',
-    '<td style="text-align:center;vertical-align:top">Petugas Pengelola Data,<br>Instalasi SIMRS<br><br><br><br><b><u>' + esc(ME.nama) + '</u></b><br>NIP. -</td></tr>',
+    '<td style="text-align:center;vertical-align:top">Petugas Penyelesai,<br>Instalasi SIMRS / IT<br><br><br><br><b><u>' + esc(ME.nama) + '</u></b><br>(' + esc(ME.u) + ')</td></tr>',
     '</table>'
   ].join('');
 
@@ -695,7 +701,7 @@ function exportLaporanCSV() {
 }
 
 // ==========================================
-// FITUR 1: MASTER RUANGAN
+// MASTER RUANGAN
 // ==========================================
 async function mRuangView(force) {
   $('#c').innerHTML = '<div class="card">Memuat Master Ruangan...</div>';
@@ -764,7 +770,7 @@ async function delMR(id) {
 }
 
 // ==========================================
-// FITUR 2: MASTER JENIS DATA
+// MASTER JENIS DATA
 // ==========================================
 async function mJenisView(force) {
   $('#c').innerHTML = '<div class="card">Memuat Master Jenis Data...</div>';
@@ -833,7 +839,7 @@ async function delMJ(id) {
 }
 
 // ==========================================
-// MANAJEMEN USER (TERKONEKSI KE MASTER RUANGAN)
+// MANAJEMEN USER (MENDUKUNG PETUGAS IT)
 // ==========================================
 async function users(force) {
   $('#c').innerHTML = '<div class="card">Memuat data user...</div>';
@@ -846,14 +852,17 @@ async function users(force) {
 
 function renderUserList() {
   const rowsHtml = UL.map(u => {
-    return '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.nama) + '</td><td>' + esc(u.ruangan || '-') + '</td><td><span class="badge">' + esc(u.role) + '</span></td><td>' + (u.aktif === 'Y' ? 'Aktif' : 'Nonaktif') + '</td><td style="white-space:nowrap"><button onclick="editUser(\'' + esc(u.username) + '\')">&#9998; Edit</button> ' + (u.username !== ME.u ? '<button class="d" onclick="delUser(\'' + esc(u.username) + '\')">&#128465; Hapus</button>' : '') + '</td></tr>';
+    const isUAdmin = u.role === 'admin';
+    const isUPetugas = isStaff(u.role) && !isUAdmin;
+    const badgeBg = isUAdmin ? 'background:#e6f3f0;color:var(--sb)' : (isUPetugas ? 'background:#eff6ff;color:#1d4ed8' : 'background:#f3f4f6;color:#374151');
+    return '<tr><td><b>' + esc(u.username) + '</b></td><td>' + esc(u.nama) + '</td><td>' + esc(u.ruangan || '-') + '</td><td><span class="badge" style="' + badgeBg + '">' + esc(u.role) + '</span></td><td>' + (u.aktif === 'Y' ? '<span style="color:var(--g);font-weight:bold">Aktif</span>' : '<span style="color:var(--r)">Nonaktif</span>') + '</td><td style="white-space:nowrap"><button onclick="editUser(\'' + esc(u.username) + '\')">&#9998; Edit</button> ' + (u.username !== ME.u ? '<button class="d" onclick="delUser(\'' + esc(u.username) + '\')">&#128465; Hapus</button>' : '') + '</td></tr>';
   }).join('');
 
   const ruangOptions = RUANG_LIST.map(r => '<option value="' + esc(r.nama) + '">' + esc(r.nama) + '</option>').join('');
 
   $('#c').innerHTML = [
     '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">',
-    '<div><h3>Daftar Akun Pengguna</h3><small style="color:#667">Kelola akun admin dan user pemohon.</small></div>',
+    '<div><h3>Daftar Akun Pengguna</h3><small style="color:#667">Kelola akun Admin, Petugas IT, dan User Pemohon.</small></div>',
     '<button onclick="addUser()">+ Tambah User Baru</button>',
     '</div></div>',
     '<div class="card" id="userFormCard" style="display:none;background:#f9fbfb;border:1px solid #dfe8e5">',
@@ -863,8 +872,8 @@ function renderUserList() {
     '<div><label>Nama Lengkap *</label><input id="u_nama"></div>',
     '<div><label>Password (kosongkan jika tidak diganti)</label><input id="u_pwd" type="password"></div>',
     '<div><label>Ruangan / Unit (Master Ruangan) *</label><select id="u_ruang"><option value="">-- Pilih Ruangan --</option>' + ruangOptions + '</select></div>',
-    '<div><label>Role</label><select id="u_role"><option value="user">User Pemohon</option><option value="admin">Administrator SIMRS</option></select></div>',
-    '<div><label>Status</label><select id="u_aktif"><option value="Y">Aktif</option><option value="N">Nonaktif</option></select></div>',
+    '<div><label>Role Akun *</label><select id="u_role"><option value="user">User Pemohon</option><option value="Petugas IT">Petugas IT / SIMRS</option><option value="admin">Administrator SIMRS</option></select></div>',
+    '<div><label>Status Akun</label><select id="u_aktif"><option value="Y">Aktif</option><option value="N">Nonaktif</option></select></div>',
     '</div>',
     '<div style="margin-top:10px;display:flex;gap:8px"><button id="btnSaveUser" onclick="saveUser()">Simpan Akun</button><button class="o" onclick="$(\'#userFormCard\').style.display=\'none\'">Batal</button></div>',
     '</div>',
@@ -879,7 +888,7 @@ function addUser() {
   $('#u_nama').value = '';
   $('#u_pwd').value = '';
   $('#u_ruang').value = '';
-  $('#u_role').value = 'user';
+  $('#u_role').value = 'Petugas IT';
   $('#u_aktif').value = 'Y';
   $('#userFormCard').style.display = 'block';
   $('#u_uname').focus();
@@ -940,7 +949,7 @@ async function pws() {
 }
 
 // ==========================================
-// CETAK SURAT RESMI
+// CETAK SURAT RESMI (MENAMPILKAN NAMA PETUGAS IT PENYELESAI)
 // ==========================================
 async function letter(idOrObj) {
   let r = typeof idOrObj === 'object' ? idOrObj : RL.find(x => x.id === idOrObj);
@@ -951,13 +960,15 @@ async function letter(idOrObj) {
   }
   const L = LOGOS, isDone = r.status === 'Selesai', kodeAdm = r.kode_admin || r.kode;
   const vuPemohon = BASE_PAGE + 'verify.html?id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(r.kode);
-  const vuAdmin = BASE_PAGE + 'verify.html?role=admin&id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(kodeAdm);
+  const vuAdmin = BASE_PAGE + 'verify.html?role=petugas&id=' + encodeURIComponent(r.id) + '&k=' + encodeURIComponent(kodeAdm);
   const qrUrl = u => 'https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=' + encodeURIComponent(u);
+
+  const namaPetugas = r.admin_nama || ME.nama || 'Petugas IT SIMRS';
   const admSign = isDone
-    ? 'Diselesaikan oleh,<br>Admin SIMRS<br><img src="' + qrUrl(vuAdmin) + '" width="80" height="80" style="margin:6px 0"><br><u>' + esc(r.admin_nama || 'Admin SIMRS') + '</u>'
-    : 'Mengetahui,<br>Admin SIMRS<br><br><br><br>(................................)';
+    ? 'Diselesaikan oleh,<br>Petugas SIMRS / IT<br><img src="' + qrUrl(vuAdmin) + '" width="80" height="80" style="margin:6px 0"><br><u>' + esc(namaPetugas) + '</u>'
+    : 'Mengetahui,<br>Petugas SIMRS / IT<br><br><br><br>(................................)';
   const admInfo = isDone
-    ? '<br>&bull; <b>Barcode Admin SIMRS:</b> Permintaan telah diselesaikan oleh <b>' + esc(r.admin_nama || 'Admin SIMRS') + '</b>' + (r.admin_u ? ' (' + esc(r.admin_u) + ')' : '') + (r.tgl_selesai ? ' pada ' + pd(r.tgl_selesai) + ', pukul ' + esc(String(r.tgl_selesai).slice(11, 16)) + ' WITA' : '') + '. Kode validasi admin: <b>' + esc(kodeAdm) + '</b>.'
+    ? '<br>&bull; <b>Barcode Petugas SIMRS / IT:</b> Permintaan telah diselesaikan dan divalidasi oleh <b>' + esc(namaPetugas) + '</b>' + (r.admin_u ? ' (' + esc(r.admin_u) + ')' : '') + (r.tgl_selesai ? ' pada ' + pd(r.tgl_selesai) + ', pukul ' + esc(String(r.tgl_selesai).slice(11, 16)) + ' WITA' : '') + '. Kode validasi petugas: <b>' + esc(kodeAdm) + '</b>.'
     : '';
 
   $('#sr').innerHTML = [
